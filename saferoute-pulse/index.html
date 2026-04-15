@@ -35,7 +35,7 @@
   </script>
 
   <!-- App styles -->
-  <link rel="stylesheet" href="/static/css/custom.css" />
+  <link rel="stylesheet" href="static/css/custom.css" />
 </head>
 
 <body class="min-h-screen font-body antialiased" style="background:#0d1b2a;color:#e2e8f0">
@@ -196,6 +196,14 @@
                     </div>
                   </div>
                   <p id="destination-hint" class="sr-only">Start typing an address or place name. Suggestions will appear.</p>
+                  <button type="button"
+                          id="geo-btn-dest"
+                          aria-label="Use my current location"
+                          class="flex items-center gap-1.5 mt-2 transition-base focus:outline-none"
+                          style="font-size:0.75rem;color:#38bdf8">
+                    <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">my_location</span>
+                    <span id="geo-btn-dest-text">Use my location</span>
+                  </button>
                 </div>
 
                 <!-- Travel mode -->
@@ -583,9 +591,9 @@
 
   <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
   <!-- Config must load before app.js -->
-  <script src="/static/js/config.js"></script>
+  <script src="static/js/config.js"></script>
   <!-- App (loads Maps API dynamically after reading config) -->
-  <script src="/static/js/app.js" defer></script>
+  <script src="static/js/app.js" defer></script>
 
 </body>
 </html>

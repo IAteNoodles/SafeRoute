@@ -84,14 +84,14 @@ const TimeModule = (() => {
 
 /**
  * @namespace GeolocationModule
- * @description Handles geolocation logic and filling origin input.
+ * @description Handles geolocation logic and filling origin/destination input.
  */
 const GeolocationModule = (() => {
-  function setup() {
-    const btn = document.getElementById('geo-btn');
+  function attachGeoListener(btnId, textId, inputId) {
+    const btn = document.getElementById(btnId);
     if (!btn) return;
     btn.addEventListener('click', async () => {
-      const geoText = document.getElementById('geo-btn-text');
+      const geoText = document.getElementById(textId);
       const oldTxt = geoText.textContent;
       geoText.textContent = 'Locating...';
       try {
@@ -101,17 +101,26 @@ const GeolocationModule = (() => {
         const latLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         const res = await AppState.geocoder.geocode({ location: latLng });
         if (res.results[0]) {
-          document.getElementById('origin-input').value = res.results[0].formatted_address;
+          document.getElementById(inputId).value = res.results[0].formatted_address;
         } else {
           alert('Could not resolve your location address.');
         }
       } catch (err) {
         console.error('Geo error', err);
-        alert('Could not determine your location.');
+        if (window.location.protocol === 'file:') {
+          alert('Geolocation is blocked by your browser when opening a file:// URL. Please run a local server (e.g., using Python or VS Code Live Server) to use "Use my location".');
+        } else {
+          alert('Could not determine your location. Please check your browser permissions.');
+        }
       } finally {
         geoText.textContent = oldTxt;
       }
     });
+  }
+
+  function setup() {
+    attachGeoListener('geo-btn', 'geo-btn-text', 'origin-input');
+    attachGeoListener('geo-btn-dest', 'geo-btn-dest-text', 'destination-input');
   }
 
   return { setup };
@@ -476,98 +485,62 @@ const MapModule = (() => {
     AppState.map = new google.maps.Map(mapEl, {
       center:            { lat: 40.7128, lng: -74.006 },
       zoom:              13,
-      styles:            MAP_STYLES,
-      disableDefaultUI:  false,
+      disableDefaultUI:  false, // Show standard UI controls
       zoomControl:       true,
       mapTypeControl:    false,
-      streetViewControl: false,
+      streetViewControl: true, // Enable street view
       fullscreenControl: true,
       gestureHandling:   'cooperative',
-      clickableIcons:    false,
+      clickableIcons:    true, // Enable POI clicks like normal Google Maps
     });
 
     AppState.directionsService = new google.maps.DirectionsService();
     AppState.geocoder           = new google.maps.Geocoder();
+    
+    // Core interactivity setup to make it exactly "like google maps"
+    AppState.directionsRenderer = new google.maps.DirectionsRenderer({
+      map: AppState.map,
+      panel: null,
+      suppressMarkers: false, 
+      draggable: true, // Allow user to drag around waypoints if they want
+    });
+
+    AppState.directionsRenderer.addListener('routeindex_changed', () => {
+      // Re-trigger highlight selection updates below if user interacts 
+    });
   }
 
   /**
-   * Draw all routes on the map as colour-coded polylines.
-   * The recommended route (index 0) is rendered in teal; alternatives in slate.
+   * Render using standard Google Maps DirectionsRenderer.
    * @param {NormalisedRoute[]} routes
    * @param {{ lat: number, lng: number }} originLatLng
    * @param {{ lat: number, lng: number }} destLatLng
+   * @param {google.maps.DirectionsResult} rawResult
    */
-  function renderRoutes(routes, originLatLng, destLatLng) {
+  function renderRoutes(routes, originLatLng, destLatLng, rawResult) {
     clearMap();
-    const bounds = new google.maps.LatLngBounds();
-
-    routes.forEach((route, idx) => {
-      if (!route.polyline) return;
-      const path    = Utils.decodePolyline(route.polyline);
-      const isRec   = idx === 0;
-
-      const pl = new google.maps.Polyline({
-        path,
-        geodesic:      true,
-        strokeColor:   isRec ? '#2dd4bf' : '#475569',
-        strokeOpacity: isRec ? 0.9 : 0.45,
-        strokeWeight:  isRec ? 7 : 4,
-        zIndex:        isRec ? 10 : 4,
-        map:           AppState.map,
-      });
-      AppState.polylines.push(pl);
-      path.forEach(p => bounds.extend(p));
-    });
-
-    // Origin marker
-    if (originLatLng) {
-      const oMk = new google.maps.Marker({
-        position: originLatLng,
-        map:      AppState.map,
-        title:    AppState.originText,
-        icon:     circleIcon('#38bdf8'),
-        zIndex:   20,
-      });
-      AppState.markers.push(oMk);
-      bounds.extend(originLatLng);
+    if (rawResult && AppState.directionsRenderer) {
+      AppState.directionsRenderer.setDirections(rawResult);
     }
-
-    // Destination marker
-    if (destLatLng) {
-      const dMk = new google.maps.Marker({
-        position: destLatLng,
-        map:      AppState.map,
-        title:    AppState.destText,
-        icon:     circleIcon('#2dd4bf'),
-        zIndex:   20,
-      });
-      AppState.markers.push(dMk);
-      bounds.extend(destLatLng);
-    }
-
-    AppState.map.fitBounds(bounds, { top: 50, right: 40, bottom: 40, left: 40 });
   }
 
   /**
-   * Highlight the recommended route and dim all alternatives.
+   * Highlight the recommended route via DirectionsRenderer index
    * @param {string} recId  route_id of the recommended route
    * @param {NormalisedRoute[]} routes
    */
   function highlightRecommended(recId, routes) {
     const recIdx = routes.findIndex(r => r.id === recId);
-    AppState.polylines.forEach((pl, i) => {
-      const isRec = i === recIdx || (recIdx < 0 && i === 0);
-      pl.setOptions({
-        strokeColor:   isRec ? '#2dd4bf' : '#334155',
-        strokeOpacity: isRec ? 0.95 : 0.28,
-        strokeWeight:  isRec ? 8 : 3,
-        zIndex:        isRec ? 15 : 3,
-      });
-    });
+    if (AppState.directionsRenderer && recIdx !== -1) {
+      AppState.directionsRenderer.setRouteIndex(recIdx);
+    }
   }
 
   /** Remove all polylines and markers from the map. */
   function clearMap() {
+    if (AppState.directionsRenderer) {
+      AppState.directionsRenderer.set('directions', null);
+    }
     AppState.polylines.forEach(p => p.setMap(null));
     AppState.markers.forEach(m => m.setMap(null));
     AppState.polylines = [];
@@ -876,19 +849,20 @@ const SafetyModule = (() => {
    * @param {string} origin
    * @param {string} destination
    * @param {string} timeOfDay
+   * @param {object|null} weatherData
    * @returns {Promise<SafetyAnalysis>}
    */
-  async function analyse(routes, origin, destination, timeOfDay) {
+  async function analyse(routes, origin, destination, timeOfDay, weatherData) {
     if (CFG.GEMINI_API_KEY) {
       try {
-        const result = await callGemini(routes, origin, destination, timeOfDay);
+        const result = await callGemini(routes, origin, destination, timeOfDay, weatherData);
         result._source = 'ai';
         return result;
       } catch (err) {
         console.warn('[SafetyModule] Gemini failed, using rule-based:', err.message);
       }
     }
-    const result = ruleBased(routes, origin, destination, timeOfDay);
+    const result = ruleBased(routes, origin, destination, timeOfDay, weatherData);
     result._source = 'rule-based';
     return result;
   }
@@ -899,9 +873,10 @@ const SafetyModule = (() => {
    * @param {string} origin
    * @param {string} destination
    * @param {string} timeOfDay
+   * @param {object|null} weatherData
    * @returns {Promise<SafetyAnalysis>}
    */
-  async function callGemini(routes, origin, destination, timeOfDay) {
+  async function callGemini(routes, origin, destination, timeOfDay, weatherData) {
     const model    = CFG.GEMINI_MODEL || 'gemini-1.5-flash';
     const endpoint = `${GEMINI_BASE}/${model}:generateContent?key=${encodeURIComponent(CFG.GEMINI_API_KEY)}`;
 
@@ -912,7 +887,13 @@ const SafetyModule = (() => {
     ).join('\n');
 
     const timeCtx = timeOfDay ? ` at ${timeOfDay}` : '';
-    const prompt  = buildGeminiPrompt(routeBlocks, origin, destination, timeCtx);
+    let weatherCtx = '';
+    if (weatherData) {
+      const cond = weatherData.currentConditions ?? weatherData;
+      const desc = cond.weatherCondition?.description?.text ?? cond.weatherCondition?.type ?? 'Unknown';
+      weatherCtx = `\nCurrent arriving weather: ${desc}. Include weather impact analysis if conditions are dangerous (e.g. storms, heavy rain, low visibility).`;
+    }
+    const prompt  = buildGeminiPrompt(routeBlocks, origin, destination, timeCtx + weatherCtx);
 
     const res = await fetch(endpoint, {
       method:  'POST',
@@ -1642,7 +1623,7 @@ async function handleSearch(e) {
     const originLatLng= firstLeg?.start_location ? { lat: firstLeg.start_location.lat(), lng: firstLeg.start_location.lng() } : null;
     const destLatLng  = firstLeg?.end_location   ? { lat: firstLeg.end_location.lat(),   lng: firstLeg.end_location.lng()   } : null;
 
-    MapModule.renderRoutes(routes, originLatLng, destLatLng);
+    MapModule.renderRoutes(routes, originLatLng, destLatLng, dirResult);
     MapModule.hideOverlay();
 
     // ── 3. Fetch weather (non-blocking — failure is safe) ────────────
@@ -1652,7 +1633,7 @@ async function handleSearch(e) {
 
     // ── 4. Safety analysis (Gemini or rule-based) ────────────────────
     const timeOfDay  = TimeModule.updateBadge() ?? '';
-    const analysis   = await SafetyModule.analyse(routes, originText, destText, timeOfDay);
+    const analysis   = await SafetyModule.analyse(routes, originText, destText, timeOfDay, weatherData);
     AppState.currentAnalysis = analysis;
 
     // ── 5. Render everything ─────────────────────────────────────────
@@ -1668,7 +1649,7 @@ async function handleSearch(e) {
 
     // If we got routes but safety analysis failed, show fallback analysis
     if (AppState.currentRoutes.length) {
-      const fallback = SafetyModule.analyse(AppState.currentRoutes, destText, '', '');
+      const fallback = SafetyModule.analyse(AppState.currentRoutes, destText, '', '', weatherData);
       fallback.then(a => {
         a._source = 'fallback';
         UIModule.renderResults(a, AppState.currentRoutes, 'fallback');
