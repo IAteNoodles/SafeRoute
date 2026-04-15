@@ -381,6 +381,8 @@ const AppState = {
   map: null,
   /** @type {google.maps.DirectionsService|null} */
   directionsService: null,
+  /** @type {google.maps.DirectionsRenderer|null} */
+  directionsRenderer: null,
   /** @type {google.maps.Geocoder|null} */
   geocoder: null,
   /** @type {google.maps.Polyline[]} */
@@ -456,24 +458,6 @@ const AppState = {
  */
 const MapModule = (() => {
 
-  /** Deep-navy comfort map style — dark and calming without harsh neon. */
-  const MAP_STYLES = [
-    { elementType: 'geometry',             stylers: [{ color: '#0d1b2a' }] },
-    { elementType: 'labels.text.fill',     stylers: [{ color: '#5a7a94' }] },
-    { elementType: 'labels.text.stroke',   stylers: [{ color: '#0d1b2a' }] },
-    { featureType: 'road',                 elementType: 'geometry',          stylers: [{ color: '#162840' }] },
-    { featureType: 'road.arterial',        elementType: 'geometry',          stylers: [{ color: '#1e3650' }] },
-    { featureType: 'road.highway',         elementType: 'geometry',          stylers: [{ color: '#284d72' }] },
-    { featureType: 'road.highway',         elementType: 'geometry.stroke',   stylers: [{ color: '#162840' }] },
-    { featureType: 'road',                 elementType: 'labels.text.fill',  stylers: [{ color: '#7a9bb5' }] },
-    { featureType: 'water',                elementType: 'geometry',          stylers: [{ color: '#071525' }] },
-    { featureType: 'poi',                  stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi.park',             elementType: 'geometry',          stylers: [{ color: '#0f2535', visibility: 'on' }] },
-    { featureType: 'transit.station',      elementType: 'labels.text.fill',  stylers: [{ color: '#5a7a94' }] },
-    { featureType: 'administrative',       elementType: 'geometry.stroke',   stylers: [{ color: '#1e3650' }] },
-    { featureType: 'landscape.man_made',   elementType: 'geometry',          stylers: [{ color: '#111f2e' }] },
-  ];
-
   /**
    * Initialise the Google Map after the JS API loads.
    * Called by window.initMap (Maps API callback).
@@ -487,7 +471,7 @@ const MapModule = (() => {
       zoom:              13,
       disableDefaultUI:  false, // Show standard UI controls
       zoomControl:       true,
-      mapTypeControl:    false,
+      mapTypeControl:    true,
       streetViewControl: true, // Enable street view
       fullscreenControl: true,
       gestureHandling:   'cooperative',
@@ -506,7 +490,8 @@ const MapModule = (() => {
     });
 
     AppState.directionsRenderer.addListener('routeindex_changed', () => {
-      // Re-trigger highlight selection updates below if user interacts 
+      const idx = AppState.directionsRenderer?.getRouteIndex();
+      console.info('[SafeRoute Pulse] route alternative selected:', idx);
     });
   }
 
@@ -554,22 +539,6 @@ const MapModule = (() => {
     ov.style.opacity    = '0';
     ov.style.transition = 'opacity 0.3s ease';
     setTimeout(() => { ov.classList.add('hidden'); ov.style.opacity = ''; }, 320);
-  }
-
-  /**
-   * Build a filled-circle SVG icon for markers.
-   * @param {string} color  Hex colour
-   * @returns {google.maps.Symbol}
-   */
-  function circleIcon(color) {
-    return {
-      path:         google.maps.SymbolPath.CIRCLE,
-      scale:        9,
-      fillColor:    color,
-      fillOpacity:  1,
-      strokeColor:  '#0d1b2a',
-      strokeWeight: 2.5,
-    };
   }
 
   return { init, renderRoutes, highlightRecommended, clearMap, hideOverlay };
@@ -768,24 +737,86 @@ const DirectionsModule = (() => {
 const WeatherModule = (() => {
 
   const WEATHER_BASE = 'https://weather.googleapis.com/v1/currentConditions:lookup';
+  const WEATHER_FORECAST_BASE = 'https://weather.googleapis.com/v1/forecast/days:lookup';
 
   /**
-   * Fetch current weather for a lat/lng point.
-   * @param {number} lat
-   * @param {number} lng
-   * @returns {Promise<WeatherData|null>}
+   * Fetch JSON safely and return null on transport/API errors.
+   * @param {string} url
+   * @returns {Promise<any|null>}
    */
-  async function fetchConditions(lat, lng) {
-    const key = CFG.MAPS_API_KEY;
-    if (!key) return null;
+  async function fetchJson(url) {
     try {
-      const url = `${WEATHER_BASE}?key=${encodeURIComponent(key)}&location.latitude=${lat}&location.longitude=${lng}`;
       const res = await fetch(url);
       if (!res.ok) return null;
       return await res.json();
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Fetch current weather for a lat/lng point.
+   * @param {number} lat
+   * @param {number} lng
+   * @returns {Promise<{ current: any|null, forecast: any|null }|null>}
+   */
+  async function fetchConditions(lat, lng) {
+    const key = CFG.MAPS_API_KEY;
+    if (!key) return null;
+    const currentUrl = `${WEATHER_BASE}?key=${encodeURIComponent(key)}&location.latitude=${lat}&location.longitude=${lng}`;
+    const forecastUrl = `${WEATHER_FORECAST_BASE}?key=${encodeURIComponent(key)}&location.latitude=${lat}&location.longitude=${lng}&days=2`;
+
+    const [current, forecast] = await Promise.all([
+      fetchJson(currentUrl),
+      fetchJson(forecastUrl),
+    ]);
+
+    if (!current && !forecast) return null;
+    return { current, forecast };
+  }
+
+  /**
+   * Extract a human-readable weather description from bundle or legacy payloads.
+   * @param {object|null} data
+   * @returns {string}
+   */
+  function getDescription(data) {
+    const current = data?.current ?? data;
+    const cond = current?.currentConditions ?? current;
+    return cond?.weatherCondition?.description?.text
+      ?? cond?.weatherCondition?.type
+      ?? 'Unknown';
+  }
+
+  /**
+   * Compute weather risk metadata used by both UI and safety scoring.
+   * @param {object|null} data
+   * @returns {{ penalty: number, level: 'normal'|'elevated'|'severe', guidance: string }}
+   */
+  function getRiskMeta(data) {
+    const description = getDescription(data);
+    const forecastBlob = JSON.stringify(data?.forecast ?? '').toLowerCase();
+    const wxBlob = `${description} ${forecastBlob}`.toLowerCase();
+
+    if (/(storm|thunder|hail|tornado|cyclone|hurricane)/i.test(wxBlob)) {
+      return {
+        penalty: 18,
+        level: 'severe',
+        guidance: 'Storm signals detected in forecast. Delay non-essential travel and stay on main roads if you must move.',
+      };
+    }
+    if (/(rain|snow|fog|mist|smoke|dust)/i.test(wxBlob)) {
+      return {
+        penalty: 10,
+        level: 'elevated',
+        guidance: 'Forecast indicates reduced visibility or slippery conditions. Prioritise lit primary roads and add extra travel time.',
+      };
+    }
+    return {
+      penalty: 0,
+      level: 'normal',
+      guidance: 'Forecast looks stable for the current route window.',
+    };
   }
 
   /**
@@ -802,19 +833,33 @@ const WeatherModule = (() => {
       return;
     }
 
-    const cond        = data.currentConditions ?? data;
+    const current     = data.current ?? data;
+    const cond        = current?.currentConditions ?? current;
     const temp        = cond.temperature?.degrees != null
                         ? `${Math.round(cond.temperature.degrees)}°${cond.temperature.unit === 'CELSIUS' ? 'C' : 'F'}`
                         : null;
-    const description = cond.weatherCondition?.description?.text
-                     ?? cond.weatherCondition?.type
-                     ?? 'Unknown';
-    const isDangerous = /rain|fog|snow|storm|thunder|hail/i.test(description);
-    const icon        = isDangerous ? 'thunderstorm' : /cloud/i.test(description) ? 'cloudy' : 'wb_sunny';
-    const color       = isDangerous ? '#fbbf24' : '#2dd4bf';
-    const notice      = isDangerous
-      ? 'Weather conditions may reduce visibility — allow extra caution.'
-      : 'Conditions look clear for your journey.';
+    const description = getDescription(data);
+    const riskMeta    = getRiskMeta(data);
+    const icon        = riskMeta.level === 'severe'
+      ? 'thunderstorm'
+      : riskMeta.level === 'elevated'
+        ? 'cloudy_snowing'
+        : /cloud/i.test(description)
+          ? 'cloudy'
+          : 'wb_sunny';
+    const color       = riskMeta.level === 'severe'
+      ? '#f87171'
+      : riskMeta.level === 'elevated'
+        ? '#fbbf24'
+        : '#2dd4bf';
+    const levelText   = riskMeta.level === 'severe'
+      ? 'High weather risk'
+      : riskMeta.level === 'elevated'
+        ? 'Elevated weather risk'
+        : 'Low weather risk';
+    const safetyHint  = safetyScore < 60
+      ? 'Combined route and weather risk is elevated.'
+      : 'Weather and route profile are currently manageable.';
 
     panel.classList.remove('hidden');
     panel.innerHTML = `
@@ -822,12 +867,13 @@ const WeatherModule = (() => {
         <span class="material-symbols-outlined icon-fill" style="font-size:22px;color:${Utils.esc(color)}" aria-hidden="true">${Utils.esc(icon)}</span>
         <div style="min-width:0">
           <p style="font-size:0.875rem;font-weight:600;color:#e2e8f0">${Utils.esc(description)}${temp ? ' · ' + Utils.esc(temp) : ''}</p>
-          <p style="font-size:0.75rem;color:#94a3b8">${Utils.esc(notice)}</p>
+          <p style="font-size:0.75rem;color:#94a3b8">${Utils.esc(levelText)} · ${Utils.esc(riskMeta.guidance)}</p>
+          <p style="font-size:0.72rem;color:#64748b;margin-top:2px">${Utils.esc(safetyHint)}</p>
         </div>
       </div>`;
   }
 
-  return { fetchConditions, renderPanel };
+  return { fetchConditions, getRiskMeta, renderPanel };
 })();
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -889,9 +935,11 @@ const SafetyModule = (() => {
     const timeCtx = timeOfDay ? ` at ${timeOfDay}` : '';
     let weatherCtx = '';
     if (weatherData) {
-      const cond = weatherData.currentConditions ?? weatherData;
-      const desc = cond.weatherCondition?.description?.text ?? cond.weatherCondition?.type ?? 'Unknown';
-      weatherCtx = `\nCurrent arriving weather: ${desc}. Include weather impact analysis if conditions are dangerous (e.g. storms, heavy rain, low visibility).`;
+      const current = weatherData.current ?? weatherData;
+      const cond = current?.currentConditions ?? current;
+      const desc = cond?.weatherCondition?.description?.text ?? cond?.weatherCondition?.type ?? 'Unknown';
+      const wx = WeatherModule.getRiskMeta(weatherData);
+      weatherCtx = `\nCurrent arriving weather: ${desc}. Weather risk level: ${wx.level}. Forecast guidance: ${wx.guidance}. Include weather impact analysis in the route recommendation.`;
     }
     const prompt  = buildGeminiPrompt(routeBlocks, origin, destination, timeCtx + weatherCtx);
 
@@ -969,23 +1017,26 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
    * @param {string} _origin       (unused, kept for API symmetry)
    * @param {string} _destination  (unused, kept for API symmetry)
    * @param {string} timeOfDay
+   * @param {object|null} weatherData
    * @returns {SafetyAnalysis}
    */
-  function ruleBased(routes, _origin, _destination, timeOfDay) {
+  function ruleBased(routes, _origin, _destination, timeOfDay, weatherData) {
     const td      = (timeOfDay || '').toLowerCase();
     const isNight = /night|late|midnight|1am|2am|3am|4am/i.test(td);
     const isRush  = /rush|7am|8am|9am|5pm|6pm/i.test(td);
+    const wx      = WeatherModule.getRiskMeta(weatherData);
 
-    const analysed = routes.map((r, idx) => scoreRoute(r, idx, isNight, isRush));
+    const analysed = routes.map((r, idx) => scoreRoute(r, idx, isNight, isRush, wx.penalty));
 
     return {
       recommended_route_id: routes[0]?.id ?? 'route_0',
       overall_summary:
         `${analysed[0]?.route_name ?? 'Route A'} is recommended for its ` +
         `${analysed[0]?.safety_score >= 80 ? 'strong' : 'better'} safety profile.` +
-        (isNight ? ' Exercise extra caution on this night-time route.' : ''),
+        (isNight ? ' Exercise extra caution on this night-time route.' : '') +
+        (wx.level !== 'normal' ? ` Weather advisory: ${wx.guidance}` : ''),
       routes:              analysed,
-      general_safety_tips: buildTips(isNight, isRush),
+      general_safety_tips: buildTips(isNight, isRush, wx),
     };
   }
 
@@ -995,9 +1046,10 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
    * @param {number} idx
    * @param {boolean} isNight
    * @param {boolean} isRush
+   * @param {number} weatherPenalty
    * @returns {AnalysedRoute}
    */
-  function scoreRoute(r, idx, isNight, isRush) {
+  function scoreRoute(r, idx, isNight, isRush, weatherPenalty) {
     const isMain    = /ave|blvd|main|broadway|market|high st/i.test(r.summary);
     const isAlley   = /alley|lane|back|mews|court/i.test(r.summary);
 
@@ -1005,6 +1057,7 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
     const score = Utils.clamp(
       base
       - (isNight  ? (idx === 0 ? 6 : 16) : 0)
+      - weatherPenalty
       - (r.steps > 20 ? 6 : r.steps > 12 ? 3 : 0)
       + (isMain  ?  4 : 0)
       - (isAlley ?  6 : 0)
@@ -1012,10 +1065,10 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
       32, 95,
     );
 
-    const lighting    = Utils.clamp(score + (idx === 0 ? 4 : -6) - (isNight ? 14 : 0), 28, 95);
+    const lighting    = Utils.clamp(score + (idx === 0 ? 4 : -6) - (isNight ? 14 : 0) - Math.round(weatherPenalty * 0.5), 28, 95);
     const footTraffic = Utils.clamp(score - 3 + (isRush ? 8 : 0) - idx * 4 - (isNight ? 10 : 0), 28, 95);
     const roadType    = Utils.clamp(score + 3 - idx * 5 + (isMain ? 4 : 0), 30, 97);
-    const incident    = Utils.clamp(score - 2 - idx * 6 - (isNight ? 5 : 0), 28, 95);
+    const incident    = Utils.clamp(score - 2 - idx * 6 - (isNight ? 5 : 0) - Math.round(weatherPenalty * 0.4), 28, 95);
 
     return {
       route_id:      r.id,
@@ -1102,9 +1155,10 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
   /**
    * @param {boolean} isNight
    * @param {boolean} isRush
+   * @param {{ level: 'normal'|'elevated'|'severe', guidance: string }} wx
    * @returns {string[]}
    */
-  function buildTips(isNight, isRush) {
+  function buildTips(isNight, isRush, wx) {
     const tips = [
       'Stay on well-lit, busy streets wherever possible',
       'Keep your phone charged and share your live location with a trusted contact',
@@ -1112,6 +1166,7 @@ Score bands: 85-100 HIGH | 70-84 MEDIUM-HIGH | 55-69 MEDIUM | 40-54 MEDIUM-LOW |
     ];
     if (isNight) tips.push('At night, walk facing oncoming traffic and stay near open businesses');
     if (isRush)  tips.push('Higher foot traffic during rush hour — use this to your advantage');
+    if (wx.level !== 'normal') tips.push(wx.guidance);
     tips.push('Note the locations of transit stops in case you need a quick exit');
     return tips;
   }
@@ -1606,6 +1661,7 @@ async function handleSearch(e) {
   PlacesModule.closeAll();
   UIModule.showState('loading');
   UIModule.setStatus('loading', 'Calculating…');
+  let weatherData = null;
 
   try {
     // ── 1. Fetch directions ──────────────────────────────────────────
@@ -1627,7 +1683,7 @@ async function handleSearch(e) {
     MapModule.hideOverlay();
 
     // ── 3. Fetch weather (non-blocking — failure is safe) ────────────
-    const weatherData = destLatLng
+    weatherData = destLatLng
       ? await WeatherModule.fetchConditions(destLatLng.lat, destLatLng.lng)
       : null;
 
@@ -1649,7 +1705,13 @@ async function handleSearch(e) {
 
     // If we got routes but safety analysis failed, show fallback analysis
     if (AppState.currentRoutes.length) {
-      const fallback = SafetyModule.analyse(AppState.currentRoutes, destText, '', '', weatherData);
+      const fallback = SafetyModule.analyse(
+        AppState.currentRoutes,
+        AppState.originText,
+        AppState.destText,
+        TimeModule.updateBadge() ?? '',
+        weatherData,
+      );
       fallback.then(a => {
         a._source = 'fallback';
         UIModule.renderResults(a, AppState.currentRoutes, 'fallback');
