@@ -87,33 +87,112 @@ const TimeModule = (() => {
  * @description Handles geolocation logic and filling origin/destination input.
  */
 const GeolocationModule = (() => {
+  const GEO_OPTIONS = {
+    enableHighAccuracy: true,
+    timeout: 15000,
+    maximumAge: 0,
+  };
+
+  /** @returns {Promise<'granted'|'prompt'|'denied'|'unknown'>} */
+  async function getPermissionState() {
+    try {
+      if (!navigator.permissions?.query) return 'unknown';
+      const perm = await navigator.permissions.query({ name: 'geolocation' });
+      return perm.state;
+    } catch {
+      return 'unknown';
+    }
+  }
+
+  /** @returns {Promise<void>} */
+  async function waitForMapServices() {
+    if (AppState.geocoder && AppState.map) return;
+    const start = Date.now();
+    while (Date.now() - start < 8000) {
+      if (AppState.geocoder && AppState.map) return;
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    throw new Error('Map services are still loading. Please try again in a moment.');
+  }
+
+  /** @param {GeolocationPositionError|Error} err */
+  function humanGeoError(err) {
+    if (window.location.protocol === 'file:') {
+      return 'Geolocation is blocked on file:// pages. Open the app via localhost or HTTPS.';
+    }
+    if (!window.isSecureContext) {
+      return 'Location requires a secure context (HTTPS).';
+    }
+    if (typeof err?.code === 'number') {
+      if (err.code === 1) return 'Location permission denied. Allow location access in your browser site settings and try again.';
+      if (err.code === 2) return 'Location unavailable right now. Turn on device location/GPS and try again.';
+      if (err.code === 3) return 'Location request timed out. Move to an open area and retry.';
+    }
+    return 'Could not determine your location. Please check browser and OS location permissions.';
+  }
+
+  /** @returns {Promise<GeolocationPosition>} */
+  async function getCurrentPosition() {
+    if (!navigator.geolocation) {
+      throw new Error('Geolocation is not supported by this browser.');
+    }
+
+    const perm = await getPermissionState();
+    if (perm === 'denied') {
+      throw new Error('Location permission denied. Enable location for this site and retry.');
+    }
+
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, GEO_OPTIONS);
+    });
+  }
+
+  /**
+   * @param {(pos: GeolocationPosition) => void} onSuccess
+   * @param {(err: GeolocationPositionError) => void} onError
+   * @returns {number|null}
+   */
+  function watchPosition(onSuccess, onError) {
+    if (!navigator.geolocation) return null;
+    return navigator.geolocation.watchPosition(onSuccess, onError, GEO_OPTIONS);
+  }
+
+  /** @param {number|null} watchId */
+  function clearWatch(watchId) {
+    if (watchId == null || !navigator.geolocation) return;
+    navigator.geolocation.clearWatch(watchId);
+  }
+
   function attachGeoListener(btnId, textId, inputId) {
     const btn = document.getElementById(btnId);
     if (!btn) return;
+
     btn.addEventListener('click', async () => {
       const geoText = document.getElementById(textId);
-      const oldTxt = geoText.textContent;
-      geoText.textContent = 'Locating...';
+      const oldTxt = geoText?.textContent || 'Use my location';
+      if (geoText) geoText.textContent = 'Locating...';
+
       try {
-        const pos = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject);
-        });
+        const pos = await getCurrentPosition();
         const latLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+
+        AppState.currentUserLocation = latLng;
+        await waitForMapServices();
         const res = await AppState.geocoder.geocode({ location: latLng });
+
         if (res.results[0]) {
-          document.getElementById(inputId).value = res.results[0].formatted_address;
+          const inputEl = document.getElementById(inputId);
+          if (inputEl) inputEl.value = res.results[0].formatted_address;
+          MapModule.upsertLiveLocation(latLng, pos.coords.accuracy || 0);
+          AppState.map?.panTo(latLng);
         } else {
           alert('Could not resolve your location address.');
         }
       } catch (err) {
         console.error('Geo error', err);
-        if (window.location.protocol === 'file:') {
-          alert('Geolocation is blocked by your browser when opening a file:// URL. Please run a local server (e.g., using Python or VS Code Live Server) to use "Use my location".');
-        } else {
-          alert('Could not determine your location. Please check your browser permissions.');
-        }
+        alert(humanGeoError(err));
       } finally {
-        geoText.textContent = oldTxt;
+        if (geoText) geoText.textContent = oldTxt;
       }
     });
   }
@@ -123,7 +202,51 @@ const GeolocationModule = (() => {
     attachGeoListener('geo-btn-dest', 'geo-btn-dest-text', 'destination-input');
   }
 
-  return { setup };
+  return {
+    setup,
+    getCurrentPosition,
+    watchPosition,
+    clearWatch,
+    humanGeoError,
+  };
+})();
+
+/**
+ * @namespace LiveTrackingModule
+ * @description Watches user location and updates map/navigation in real time.
+ */
+const LiveTrackingModule = (() => {
+  let watchId = null;
+
+  /** @param {(pos: GeolocationPosition) => void} onPosition */
+  function start(onPosition) {
+    if (watchId != null) return;
+
+    watchId = GeolocationModule.watchPosition(
+      (pos) => {
+        const latLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        AppState.currentUserLocation = latLng;
+        AppState.lastKnownAccuracy = pos.coords.accuracy ?? null;
+        MapModule.upsertLiveLocation(latLng, pos.coords.accuracy || 0);
+        if (typeof onPosition === 'function') onPosition(pos);
+      },
+      (err) => {
+        console.warn('[LiveTracking] Geolocation watch error:', err);
+      },
+    );
+  }
+
+  function stop() {
+    GeolocationModule.clearWatch(watchId);
+    watchId = null;
+    MapModule.clearLiveLocation();
+  }
+
+  function isActive() {
+    return watchId != null;
+  }
+
+  return { start, stop, isActive };
 })();
 
 /**
@@ -134,6 +257,63 @@ const NavigationModule = (() => {
   let currentSteps = [];
   let currentStepIdx = 0;
   let active = false;
+  let distanceToNextMeters = null;
+  let lastAutoAdvanceAt = 0;
+  let lastWeatherRefreshAt = 0;
+
+  /** @param {google.maps.DirectionsStep|undefined} step */
+  function getStepEndLatLng(step) {
+    const end = step?.end_location;
+    if (!end) return null;
+    if (typeof end.lat === 'function' && typeof end.lng === 'function') {
+      return new google.maps.LatLng(end.lat(), end.lng());
+    }
+    if (typeof end.lat === 'number' && typeof end.lng === 'number') {
+      return new google.maps.LatLng(end.lat, end.lng);
+    }
+    return null;
+  }
+
+  /**
+   * @param {GeolocationPosition} pos
+   */
+  function handleLivePosition(pos) {
+    if (!active) return;
+    const step = currentSteps[currentStepIdx];
+    if (!step || !google.maps.geometry?.spherical) return;
+
+    const now = Date.now();
+    const user = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+    const end = getStepEndLatLng(step);
+    if (!end) return;
+
+    distanceToNextMeters = Math.round(google.maps.geometry.spherical.computeDistanceBetween(user, end));
+    renderStep();
+
+    if (distanceToNextMeters <= 30 && now - lastAutoAdvanceAt > 2500) {
+      lastAutoAdvanceAt = now;
+      if (currentStepIdx < currentSteps.length - 1) {
+        currentStepIdx++;
+        distanceToNextMeters = null;
+        renderStep();
+      } else {
+        stop();
+        return;
+      }
+    }
+
+    // Refresh weather during active navigation every 2 minutes.
+    if (now - lastWeatherRefreshAt > 120000) {
+      lastWeatherRefreshAt = now;
+      WeatherModule.fetchConditions(pos.coords.latitude, pos.coords.longitude)
+        .then((wx) => {
+          if (!wx) return;
+          const score = AppState.currentAnalysis?.routes?.[0]?.safety_score ?? 75;
+          WeatherModule.renderPanel(wx, score);
+        })
+        .catch(() => {});
+    }
+  }
 
   function init(routeId) {
     const route = AppState.currentRoutes.find(r => r.id === routeId) || AppState.currentRoutes[0];
@@ -144,11 +324,15 @@ const NavigationModule = (() => {
     currentSteps = route._stepsData;
     currentStepIdx = 0;
     active = true;
+    distanceToNextMeters = null;
+    lastAutoAdvanceAt = 0;
+    lastWeatherRefreshAt = 0;
 
     // Show panel
     const panel = document.getElementById('navigation-panel');
     if (panel) panel.classList.remove('hidden');
 
+    LiveTrackingModule.start(handleLivePosition);
     renderStep();
   }
 
@@ -165,7 +349,14 @@ const NavigationModule = (() => {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = step.instructions || '';
     if (inst) inst.textContent = tempDiv.textContent || tempDiv.innerText || 'Continue tracking...';
-    if (mets) mets.textContent = `Step ${currentStepIdx + 1} of ${currentSteps.length} · ${step.distance?.text || ''} (${step.duration?.text || ''})`;
+    const liveDistance = Number.isFinite(distanceToNextMeters)
+      ? ` · ${distanceToNextMeters}m to next turn`
+      : '';
+    if (mets) {
+      mets.textContent =
+        `Step ${currentStepIdx + 1} of ${currentSteps.length} · ${step.distance?.text || ''} (${step.duration?.text || ''})` +
+        `${liveDistance}`;
+    }
 
     const prev = document.getElementById('nav-prev-btn');
     const next = document.getElementById('nav-next-btn');
@@ -193,6 +384,8 @@ const NavigationModule = (() => {
 
   function stop() {
     active = false;
+    distanceToNextMeters = null;
+    LiveTrackingModule.stop();
     const panel = document.getElementById('navigation-panel');
     if (panel) panel.classList.add('hidden');
   }
@@ -289,9 +482,7 @@ const SOSModule = (() => {
     if (content) content.classList.add('hidden');
 
     try {
-      const pos = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject);
-      });
+      const pos = await GeolocationModule.getCurrentPosition();
       const loc = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
       
       const service = new google.maps.places.PlacesService(AppState.map || document.createElement('div'));
@@ -327,7 +518,7 @@ const SOSModule = (() => {
         }
       });
     } catch (err) {
-      if (loading) loading.textContent = 'Could not access location.';
+      if (loading) loading.textContent = GeolocationModule.humanGeoError(err);
     }
   }
   
@@ -389,6 +580,16 @@ const AppState = {
   polylines: [],
   /** @type {google.maps.Marker[]} */
   markers: [],
+  /** @type {google.maps.TrafficLayer|null} */
+  trafficLayer: null,
+  /** @type {google.maps.Marker|null} */
+  liveLocationMarker: null,
+  /** @type {google.maps.Circle|null} */
+  liveAccuracyCircle: null,
+  /** @type {{ lat: number, lng: number }|null} */
+  currentUserLocation: null,
+  /** @type {number|null} */
+  lastKnownAccuracy: null,
   /** Current travel mode string for Directions API. */
   travelMode: 'WALKING',
   /** Raw DirectionsResult routes (normalised). */
@@ -480,6 +681,8 @@ const MapModule = (() => {
 
     AppState.directionsService = new google.maps.DirectionsService();
     AppState.geocoder           = new google.maps.Geocoder();
+    AppState.trafficLayer       = new google.maps.TrafficLayer();
+    AppState.trafficLayer.setMap(AppState.map);
     
     // Core interactivity setup to make it exactly "like google maps"
     AppState.directionsRenderer = new google.maps.DirectionsRenderer({
@@ -532,6 +735,59 @@ const MapModule = (() => {
     AppState.markers   = [];
   }
 
+  /**
+   * Render/update the user's real-time location marker on map.
+   * @param {{ lat: number, lng: number }} latLng
+   * @param {number} accuracyMeters
+   */
+  function upsertLiveLocation(latLng, accuracyMeters) {
+    if (!AppState.map || !latLng) return;
+
+    if (!AppState.liveLocationMarker) {
+      AppState.liveLocationMarker = new google.maps.Marker({
+        map: AppState.map,
+        position: latLng,
+        zIndex: 100,
+        title: 'Your current location',
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 7,
+          fillColor: '#3b82f6',
+          fillOpacity: 1,
+          strokeColor: '#ffffff',
+          strokeWeight: 2,
+        },
+      });
+    } else {
+      AppState.liveLocationMarker.setPosition(latLng);
+    }
+
+    if (!AppState.liveAccuracyCircle) {
+      AppState.liveAccuracyCircle = new google.maps.Circle({
+        map: AppState.map,
+        center: latLng,
+        radius: Math.max(accuracyMeters || 0, 0),
+        strokeColor: '#60a5fa',
+        strokeOpacity: 0.6,
+        strokeWeight: 1,
+        fillColor: '#60a5fa',
+        fillOpacity: 0.12,
+        zIndex: 20,
+      });
+    } else {
+      AppState.liveAccuracyCircle.setCenter(latLng);
+      AppState.liveAccuracyCircle.setRadius(Math.max(accuracyMeters || 0, 0));
+    }
+  }
+
+  /** Remove live location marker and accuracy circle from map. */
+  function clearLiveLocation() {
+    AppState.liveLocationMarker?.setMap(null);
+    AppState.liveAccuracyCircle?.setMap(null);
+    AppState.liveLocationMarker = null;
+    AppState.liveAccuracyCircle = null;
+  }
+
   /** Hide the "enter a route" overlay over the map. */
   function hideOverlay() {
     const ov = document.getElementById('map-overlay');
@@ -541,7 +797,15 @@ const MapModule = (() => {
     setTimeout(() => { ov.classList.add('hidden'); ov.style.opacity = ''; }, 320);
   }
 
-  return { init, renderRoutes, highlightRecommended, clearMap, hideOverlay };
+  return {
+    init,
+    renderRoutes,
+    highlightRecommended,
+    clearMap,
+    upsertLiveLocation,
+    clearLiveLocation,
+    hideOverlay,
+  };
 })();
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -666,35 +930,78 @@ const PlacesModule = (() => {
 const DirectionsModule = (() => {
 
   /**
+   * Build a fallback sequence for travel modes.
+   * @param {string} preferredMode
+   * @returns {string[]}
+   */
+  function modeSequence(preferredMode) {
+    const base = (preferredMode || 'WALKING').toUpperCase();
+    const fallbackByMode = {
+      BICYCLING: ['DRIVING', 'WALKING'],
+      TRANSIT: ['DRIVING', 'WALKING'],
+      WALKING: ['DRIVING'],
+      DRIVING: ['WALKING'],
+    };
+    const seq = [base, ...(fallbackByMode[base] || [])];
+    return seq.filter((mode, idx) => seq.indexOf(mode) === idx);
+  }
+
+  /**
+   * Request one directions attempt for a given mode.
+   * @param {string} origin
+   * @param {string} destination
+   * @param {string} mode
+   * @returns {Promise<{ result: google.maps.DirectionsResult|null, status: string, mode: string }>}
+   */
+  function requestOnce(origin, destination, mode) {
+    return new Promise((resolve) => {
+      AppState.directionsService.route(
+        {
+          origin,
+          destination,
+          travelMode: mode,
+          provideRouteAlternatives: true,
+          unitSystem: google.maps.UnitSystem.METRIC,
+        },
+        (result, status) => {
+          resolve({ result: result || null, status, mode });
+        },
+      );
+    });
+  }
+
+  /**
    * Request routes from the DirectionsService.
    * @param {string} origin
    * @param {string} destination
    * @param {string} travelMode  One of google.maps.TravelMode values
    * @returns {Promise<google.maps.DirectionsResult>}
    */
-  function getRoutes(origin, destination, travelMode) {
-    return new Promise((resolve, reject) => {
-      if (!AppState.directionsService) {
-        reject(new Error('Maps not ready. Please wait a moment and try again.'));
-        return;
+  async function getRoutes(origin, destination, travelMode) {
+    if (!AppState.directionsService) {
+      throw new Error('Maps not ready. Please wait a moment and try again.');
+    }
+
+    const seq = modeSequence(travelMode);
+    let lastStatus = 'UNKNOWN_ERROR';
+
+    for (const mode of seq) {
+      const attempt = await requestOnce(origin, destination, mode);
+      if (attempt.status === google.maps.DirectionsStatus.OK && attempt.result) {
+        attempt.result._requestedTravelMode = (travelMode || 'WALKING').toUpperCase();
+        attempt.result._usedTravelMode = mode;
+        return attempt.result;
       }
-      AppState.directionsService.route(
-        {
-          origin,
-          destination,
-          travelMode,
-          provideRouteAlternatives: true,
-          unitSystem: google.maps.UnitSystem.METRIC,
-        },
-        (result, status) => {
-          if (status === google.maps.DirectionsStatus.OK) {
-            resolve(result);
-          } else {
-            reject(new Error(`Directions failed (${status}). Check locations and try again.`));
-          }
-        },
-      );
-    });
+
+      lastStatus = attempt.status || lastStatus;
+      const canFallback =
+        lastStatus === google.maps.DirectionsStatus.ZERO_RESULTS ||
+        lastStatus === google.maps.DirectionsStatus.NOT_FOUND;
+
+      if (!canFallback) break;
+    }
+
+    throw new Error(`Directions failed (${lastStatus}). Check locations and try again.`);
   }
 
   /**
@@ -1625,17 +1932,28 @@ function loadMapsScript() {
 function setupModeButtons() {
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
-
       // Map data-mode → Google Maps TravelMode string
       const modeMap = { WALKING: 'WALKING', DRIVE: 'DRIVING', BICYCLE: 'BICYCLING', TRANSIT: 'TRANSIT' };
       AppState.travelMode = modeMap[btn.dataset.mode] ?? 'WALKING';
+      syncModeButtons(AppState.travelMode);
     });
+  });
+
+  syncModeButtons(AppState.travelMode);
+}
+
+/**
+ * Keep mode button state aligned with the actual active travel mode.
+ * @param {string} mode
+ */
+function syncModeButtons(mode) {
+  const travelToUi = { WALKING: 'WALKING', DRIVING: 'DRIVE', BICYCLING: 'BICYCLE', TRANSIT: 'TRANSIT' };
+  const target = travelToUi[(mode || 'WALKING').toUpperCase()] || 'WALKING';
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    const active = btn.dataset.mode === target;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 }
 
@@ -1667,6 +1985,16 @@ async function handleSearch(e) {
     // ── 1. Fetch directions ──────────────────────────────────────────
     const travelMode  = AppState.travelMode;
     const dirResult   = await DirectionsModule.getRoutes(originText, destText, travelMode);
+    const requestedMode = (dirResult._requestedTravelMode || travelMode || 'WALKING').toUpperCase();
+    const usedMode      = (dirResult._usedTravelMode || travelMode || 'WALKING').toUpperCase();
+
+    if (usedMode !== requestedMode) {
+      AppState.travelMode = usedMode;
+      syncModeButtons(usedMode);
+      const labels = { WALKING: 'walking', DRIVING: 'driving', BICYCLING: 'cycling', TRANSIT: 'transit' };
+      UIModule.setStatus('loading', `No ${labels[requestedMode] || requestedMode.toLowerCase()} route found; showing ${labels[usedMode] || usedMode.toLowerCase()} route.`);
+    }
+
     const rawRoutes   = dirResult.routes ?? [];
 
     if (!rawRoutes.length) throw new Error('No routes found for these locations.');
