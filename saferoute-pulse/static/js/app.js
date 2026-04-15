@@ -45,6 +45,325 @@ const AUTOCOMPLETE_DEBOUNCE_MS = 220;
 /* ─── App State ─────────────────────────────────────────────────────────── */
 
 /**
+ * @namespace TimeModule
+ * @description Auto-detects time context based on system clock.
+ */
+const TimeModule = (() => {
+  function getContext() {
+    const hours = new Date().getHours();
+    if (hours >= 5 && hours < 8) return 'early morning (5-8am)';
+    if (hours >= 8 && hours < 10) return 'morning rush (8-10am)';
+    if (hours >= 10 && hours < 15) return 'midday (10am-3pm)';
+    if (hours >= 15 && hours < 19) return 'evening rush (3-7pm)';
+    if (hours >= 19 && hours <= 23) return 'night (7pm-midnight)';
+    return 'late night (midnight-5am)';
+  }
+
+  function getLabel(context) {
+    switch (context) {
+      case 'early morning (5-8am)': return 'Early Morning (5–8am)';
+      case 'morning rush (8-10am)': return 'Morning Rush (8–10am)';
+      case 'midday (10am-3pm)': return 'Midday (10am–3pm)';
+      case 'evening rush (3-7pm)': return 'Evening Rush (3–7pm)';
+      case 'night (7pm-midnight)': return 'Night (7pm–midnight)';
+      case 'late night (midnight-5am)': return 'Late Night (midnight–5am)';
+      default: return 'Current time';
+    }
+  }
+
+  function updateBadge() {
+    const ctx = getContext();
+    const lbl = getLabel(ctx);
+    const badgeTxt = document.getElementById('time-badge-text');
+    if (badgeTxt) badgeTxt.textContent = lbl;
+    return ctx;
+  }
+
+  return { getContext, updateBadge };
+})();
+
+/**
+ * @namespace GeolocationModule
+ * @description Handles geolocation logic and filling origin input.
+ */
+const GeolocationModule = (() => {
+  function setup() {
+    const btn = document.getElementById('geo-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const geoText = document.getElementById('geo-btn-text');
+      const oldTxt = geoText.textContent;
+      geoText.textContent = 'Locating...';
+      try {
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject);
+        });
+        const latLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        const res = await AppState.geocoder.geocode({ location: latLng });
+        if (res.results[0]) {
+          document.getElementById('origin-input').value = res.results[0].formatted_address;
+        } else {
+          alert('Could not resolve your location address.');
+        }
+      } catch (err) {
+        console.error('Geo error', err);
+        alert('Could not determine your location.');
+      } finally {
+        geoText.textContent = oldTxt;
+      }
+    });
+  }
+
+  return { setup };
+})();
+
+/**
+ * @namespace NavigationModule
+ * @description In-app turn-by-turn navigation.
+ */
+const NavigationModule = (() => {
+  let currentSteps = [];
+  let currentStepIdx = 0;
+  let active = false;
+
+  function init(routeId) {
+    const route = AppState.currentRoutes.find(r => r.id === routeId) || AppState.currentRoutes[0];
+    if (!route || !route._stepsData || route._stepsData.length === 0) {
+      alert('No detailed step data available for this route.');
+      return;
+    }
+    currentSteps = route._stepsData;
+    currentStepIdx = 0;
+    active = true;
+
+    // Show panel
+    const panel = document.getElementById('navigation-panel');
+    if (panel) panel.classList.remove('hidden');
+
+    renderStep();
+  }
+
+  function renderStep() {
+    const step = currentSteps[currentStepIdx];
+    if (!step) {
+      stop();
+      return;
+    }
+    const inst = document.getElementById('nav-instruction');
+    const mets = document.getElementById('nav-metrics');
+    
+    // Strip HTML from instruction
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = step.instructions || '';
+    if (inst) inst.textContent = tempDiv.textContent || tempDiv.innerText || 'Continue tracking...';
+    if (mets) mets.textContent = `Step ${currentStepIdx + 1} of ${currentSteps.length} · ${step.distance?.text || ''} (${step.duration?.text || ''})`;
+
+    const prev = document.getElementById('nav-prev-btn');
+    const next = document.getElementById('nav-next-btn');
+    if (prev) prev.disabled = currentStepIdx === 0;
+    if (next) next.textContent = currentStepIdx === currentSteps.length - 1 ? 'Finish' : 'Next';
+  }
+
+  function next() {
+    if (!active) return;
+    if (currentStepIdx < currentSteps.length - 1) {
+      currentStepIdx++;
+      renderStep();
+    } else {
+      stop();
+    }
+  }
+
+  function prev() {
+    if (!active) return;
+    if (currentStepIdx > 0) {
+      currentStepIdx--;
+      renderStep();
+    }
+  }
+
+  function stop() {
+    active = false;
+    const panel = document.getElementById('navigation-panel');
+    if (panel) panel.classList.add('hidden');
+  }
+  
+  function setup() {
+    document.getElementById('nav-prev-btn')?.addEventListener('click', prev);
+    document.getElementById('nav-next-btn')?.addEventListener('click', next);
+    document.getElementById('nav-stop-btn')?.addEventListener('click', stop);
+  }
+
+  return { init, stop, setup };
+})();
+
+/**
+ * @namespace SOSModule
+ * @description SOS emergency handling (Contacts, Nearest Police).
+ */
+const SOSModule = (() => {
+  let isSetup = false;
+
+  function setContact(name, phone) {
+    localStorage.setItem('sos-contact-name', name);
+    localStorage.setItem('sos-contact-phone', phone);
+    updateContactUI();
+  }
+
+  function getContact() {
+    return {
+      name: localStorage.getItem('sos-contact-name') || '',
+      phone: localStorage.getItem('sos-contact-phone') || ''
+    };
+  }
+
+  function updateContactUI() {
+    const contact = getContact();
+    const nameEl = document.getElementById('sos-contact-name');
+    const callBtn = document.getElementById('sos-contact-call');
+    const smsBtn = document.getElementById('sos-contact-sms');
+
+    if (nameEl) nameEl.textContent = contact.name || 'Not Set';
+    if (callBtn) {
+      if (contact.phone) {
+         callBtn.href = `tel:${contact.phone}`;
+         callBtn.style.opacity = '1';
+         callBtn.style.pointerEvents = 'auto';
+      } else {
+         callBtn.href = '#';
+         callBtn.style.opacity = '0.5';
+         callBtn.style.pointerEvents = 'none';
+      }
+    }
+    if (smsBtn) {
+      if (contact.phone) {
+         smsBtn.href = `sms:${contact.phone}?body=${encodeURIComponent("Emergency! I feel unsafe on my current route.")}`;
+         smsBtn.style.opacity = '1';
+         smsBtn.style.pointerEvents = 'auto';
+      } else {
+         smsBtn.href = '#';
+         smsBtn.style.opacity = '0.5';
+         smsBtn.style.pointerEvents = 'none';
+      }
+    }
+  }
+
+  function openSOSModal() {
+    document.getElementById('sos-modal')?.classList.remove('hidden');
+    findNearestPolice();
+  }
+
+  function closeSOSModal() {
+    document.getElementById('sos-modal')?.classList.add('hidden');
+  }
+
+  function openContactModal() {
+    const c = getContact();
+    document.getElementById('contact-name-input').value = c.name;
+    document.getElementById('contact-phone-input').value = c.phone;
+    document.getElementById('contact-modal')?.classList.remove('hidden');
+    document.getElementById('sos-modal')?.classList.add('hidden');
+  }
+
+  function closeContactModal() {
+    document.getElementById('contact-modal')?.classList.add('hidden');
+  }
+
+  async function findNearestPolice() {
+    const loading = document.getElementById('sos-police-loading');
+    const content = document.getElementById('sos-police-content');
+    const nameEl = document.getElementById('sos-police-name');
+    const addrEl = document.getElementById('sos-police-address');
+    const callBtn = document.getElementById('sos-police-call');
+
+    if (loading) loading.classList.remove('hidden');
+    if (content) content.classList.add('hidden');
+
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject);
+      });
+      const loc = new google.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+      
+      const service = new google.maps.places.PlacesService(AppState.map || document.createElement('div'));
+      
+      service.nearbySearch({
+        location: loc,
+        radius: 5000,
+        type: ['police']
+      }, (results, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && results[0]) {
+          const place = results[0];
+          service.getDetails({
+            placeId: place.place_id,
+            fields: ['name', 'formatted_phone_number', 'vicinity']
+          }, (det, detStatus) => {
+            if (detStatus === google.maps.places.PlacesServiceStatus.OK) {
+              if (nameEl) nameEl.textContent = det.name;
+              if (addrEl) addrEl.textContent = det.vicinity;
+              if (callBtn && det.formatted_phone_number) {
+                 callBtn.href = `tel:${det.formatted_phone_number}`;
+                 callBtn.style.display = 'flex';
+              } else if (callBtn) {
+                 callBtn.style.display = 'none';
+              }
+              if (loading) loading.classList.add('hidden');
+              if (content) content.classList.remove('hidden');
+            } else {
+              if (loading) loading.textContent = 'Could not get police details.';
+            }
+          });
+        } else {
+           if (loading) loading.textContent = 'No police stations found nearby.';
+        }
+      });
+    } catch (err) {
+      if (loading) loading.textContent = 'Could not access location.';
+    }
+  }
+  
+  function updateSOSButtonStyle(safetyScore) {
+    const sosFab = document.getElementById('sos-fab');
+    if (!sosFab) return;
+    sosFab.classList.remove('hidden');
+    if (safetyScore !== undefined && safetyScore < 55) {
+      // Pulse effectively
+      sosFab.classList.add('animate-pulse');
+      sosFab.style.transform = 'scale(1.1)';
+    } else {
+      sosFab.classList.remove('animate-pulse');
+      sosFab.style.transform = 'scale(1)';
+    }
+  }
+
+  function setup() {
+    if (isSetup) return;
+    isSetup = true;
+
+    updateContactUI();
+
+    document.getElementById('sos-fab')?.addEventListener('click', openSOSModal);
+    document.getElementById('sos-close-btn')?.addEventListener('click', closeSOSModal);
+    document.getElementById('sos-edit-contact-btn')?.addEventListener('click', openContactModal);
+    document.getElementById('contact-close-btn')?.addEventListener('click', closeContactModal);
+
+    const contactForm = document.getElementById('contact-form');
+    if (contactForm) {
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const n = document.getElementById('contact-name-input').value.trim();
+        const p = document.getElementById('contact-phone-input').value.trim();
+        setContact(n, p);
+        closeContactModal();
+        openSOSModal();
+      });
+    }
+  }
+
+  return { setup, updateSOSButtonStyle };
+})();
+
+/**
  * Global mutable application state.
  * All mutations go through the modules below — never written directly in callbacks.
  */
@@ -455,6 +774,7 @@ const DirectionsModule = (() => {
       steps:            leg.steps?.length     ?? 0,
       polyline:         r.overview_polyline?.points ?? '',
       warnings:         r.warnings ?? [],
+      _stepsData:       leg.steps ?? [],
       /** Store start/end for map marker placement. */
       _startLocation:   leg.start_location,
       _endLocation:     leg.end_location,
@@ -1011,6 +1331,11 @@ const UIModule = (() => {
         ${insightsHtml || warningsHtml
           ? `<ul class="space-y-2 mt-4" aria-label="Route insights">${insightsHtml}${warningsHtml}</ul>`
           : ''}
+          
+        <button onclick="NavigationModule.init('${Utils.esc(r.route_id)}')" class="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl font-bold transition-all duration-200 focus:outline-none" style="background:#14b8a6;color:#042f2e;font-size:0.875rem">
+          <span class="material-symbols-outlined" style="font-size:18px">navigation</span>
+          Start Navigation
+        </button>
       </article>`;
   }
 
@@ -1231,6 +1556,12 @@ document.addEventListener('DOMContentLoaded', () => {
   setupModeButtons();
   document.getElementById('search-form')?.addEventListener('submit', handleSearch);
   document.getElementById('retry-btn')?.addEventListener('click', () => UIModule.showState('idle'));
+
+  TimeModule.updateBadge();
+  GeolocationModule.setup();
+  NavigationModule.setup();
+  SOSModule.setup();
+
   UIModule.showState('idle');
 
   // Dynamically load the Maps script after reading config
@@ -1320,7 +1651,7 @@ async function handleSearch(e) {
       : null;
 
     // ── 4. Safety analysis (Gemini or rule-based) ────────────────────
-    const timeOfDay  = document.getElementById('time-of-day')?.value ?? '';
+    const timeOfDay  = TimeModule.updateBadge() ?? '';
     const analysis   = await SafetyModule.analyse(routes, originText, destText, timeOfDay);
     AppState.currentAnalysis = analysis;
 
@@ -1329,6 +1660,7 @@ async function handleSearch(e) {
     WeatherModule.renderPanel(weatherData, analysis.routes?.[0]?.safety_score ?? 75);
     UIModule.showState('results');
     MapModule.highlightRecommended(analysis.recommended_route_id, routes);
+    SOSModule.updateSOSButtonStyle(analysis.routes?.[0]?.safety_score);
     UIModule.setStatus('safe', 'Analysis complete');
 
   } catch (err) {
@@ -1341,6 +1673,8 @@ async function handleSearch(e) {
         a._source = 'fallback';
         UIModule.renderResults(a, AppState.currentRoutes, 'fallback');
         UIModule.showState('results');
+        MapModule.highlightRecommended(a.recommended_route_id, AppState.currentRoutes);
+        SOSModule.updateSOSButtonStyle(a.routes?.[0]?.safety_score);
         UIModule.setStatus('safe', 'Offline estimate');
       }).catch(() => {});
       return;
