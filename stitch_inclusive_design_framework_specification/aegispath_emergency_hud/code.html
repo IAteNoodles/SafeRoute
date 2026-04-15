@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&amp;family=Inter:wght@400;500;600&amp;family=Space_Grotesk:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed-variant": "#8c0038",
+                    "surface-container-lowest": "#0a0a12",
+                    "surface-tint": "#ff2d78",
+                    "primary-fixed-dim": "#ff80aa",
+                    "on-primary-container": "#ffe0ec",
+                    "tertiary": "#ffe04a",
+                    "secondary-fixed": "#c0fff4",
+                    "surface-dim": "#0f0f1a",
+                    "on-surface": "#e8e0f0",
+                    "error": "#ff4444",
+                    "primary-container": "#b3004e",
+                    "on-surface-variant": "#a098b0",
+                    "on-primary": "#1a0010",
+                    "on-tertiary-fixed": "#1a1000",
+                    "surface-variant": "#1e1e30",
+                    "on-tertiary": "#1a1000",
+                    "on-background": "#e8e0f0",
+                    "on-primary-fixed": "#3d0020",
+                    "on-error": "#1a0000",
+                    "surface": "#0f0f1a",
+                    "on-tertiary-fixed-variant": "#665200",
+                    "primary": "#ff2d78",
+                    "surface-bright": "#1a1a2e",
+                    "secondary-container": "#004d3d",
+                    "primary-fixed": "#ffe0ec",
+                    "on-secondary-fixed": "#001a1a",
+                    "secondary": "#00ffcc",
+                    "background": "#0a0a12",
+                    "inverse-on-surface": "#0a0a12",
+                    "on-secondary": "#001a1a",
+                    "on-error-container": "#ffa0a0",
+                    "secondary-fixed-dim": "#00e6b8",
+                    "outline-variant": "#302840",
+                    "on-secondary-container": "#c0fff4",
+                    "tertiary-fixed-dim": "#ffe04a",
+                    "tertiary-fixed": "#fff0c0",
+                    "surface-container-low": "#111118",
+                    "error-container": "#3d0f0f",
+                    "surface-container-high": "#1e1e30",
+                    "inverse-primary": "#8c0038",
+                    "outline": "#5a5068",
+                    "tertiary-container": "#665200",
+                    "surface-container": "#141422",
+                    "on-tertiary-container": "#fff0c0",
+                    "on-secondary-fixed-variant": "#004d4d",
+                    "surface-container-highest": "#28283e",
+                    "inverse-surface": "#e8e0f0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Sora"],
+                    "body": ["Inter"],
+                    "label": ["Space Grotesk"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .neon-glow-pink { text-shadow: 0 0 8px #ff2d78; }
+        .neon-glow-cyan { text-shadow: 0 0 8px #00ffcc; }
+        .neon-border-pink { border: 1px solid rgba(255, 45, 120, 0.5); box-shadow: inset 0 0 12px rgba(255, 45, 120, 0.1); }
+        .neon-border-cyan { border: 1px solid rgba(0, 255, 204, 0.5); box-shadow: inset 0 0 12px rgba(0, 255, 204, 0.1); }
+        .glitch-bg {
+            background: linear-gradient(rgba(10, 10, 18, 0.9), rgba(10, 10, 18, 0.9)), repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 45, 120, 0.05) 3px);
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 204, 0.1);
+            position: absolute;
+            z-index: 10;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body overflow-hidden h-screen flex flex-col">
+<!-- TopNavBar (Identity & Alerts) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-slate-950/80 backdrop-blur-md border-b border-pink-500/30 shadow-[inset_0_0_12px_rgba(255,45,120,0.1)]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary neon-glow-pink" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+<span class="text-2xl font-black text-pink-500 drop-shadow-[0_0_8px_rgba(255,45,120,0.8)] font-headline tracking-tight">AEGISPATH</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex gap-6 mr-6">
+<span class="font-headline font-bold text-pink-500 drop-shadow-[0_0_5px_currentColor] border-b-2 border-pink-500 text-sm">STATUS: CRITICAL</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-slate-400 hover:text-cyan-400 transition-all duration-300 cursor-pointer">notifications</span>
+<span class="material-symbols-outlined text-pink-500 neon-glow-pink cursor-pointer">shield_with_heart</span>
+</div>
+</div>
+</header>
+<!-- Main Content: Emergency HUD Canvas -->
+<main class="flex-grow pt-16 pb-24 md:pb-0 px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 glitch-bg">
+<!-- Left Column: Critical Status & Map -->
+<div class="lg:col-span-8 flex flex-col gap-6 py-6 h-full">
+<!-- Emergency Header -->
+<div class="flex flex-col gap-2">
+<h1 class="font-headline font-extrabold text-4xl md:text-6xl text-primary neon-glow-pink tracking-tighter uppercase">EMERGENCY MODE</h1>
+<div class="flex items-center gap-2 font-label text-secondary neon-glow-cyan text-sm uppercase">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                    AEGIS HUD ACTIVE - SCANNING PERIMETER
+                </div>
+</div>
+<!-- Simplified Map View -->
+<div class="flex-grow relative rounded-xl overflow-hidden neon-border-cyan bg-surface-container-lowest">
+<img class="w-full h-full object-cover opacity-40 grayscale contrast-125" data-alt="Simplified high-contrast dark satellite map of an urban intersection with a bright glowing cyan path indicating the safest exit route" data-location="Shibuya, Tokyo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8Gz2TjYVIHPKJQSEf_9N9-uEY-XDPR-jMbvXzE02sICIufqzy1s03WTY_h1lo9LCa2pobQ95ewylDtn7eMRDBmZCZpe6vRMVuVCAZM9XAl9bYIle1CxIGg2FGS_SQRLG0mCPkzZtsXO0k5zJ52HvXgUjRkAjB3XzhkS2Unop_iJncaAz7f3boODsltEMu99QJHOkyjMe2k65noCJYsa85FaaNOIEeluUI43yzpLZj-l1zQvfWQJPoRvqMAMwR9mmLKQbCLAMGSHFy"/>
+<!-- HUD Overlays on Map -->
+<div class="absolute inset-0 pointer-events-none border-2 border-primary/20 m-4 rounded-lg"></div>
+<div class="absolute top-8 left-8 p-4 bg-slate-950/80 border border-secondary/30 rounded backdrop-blur-sm">
+<div class="font-label text-[10px] text-secondary uppercase mb-1">Current Coordinates</div>
+<div class="font-headline text-lg font-bold text-white tracking-widest">35.6580° N, 139.7016° E</div>
+</div>
+<!-- Safest Exit Path Visualization (CSS/SVG overlay) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 800 600">
+<path class="drop-shadow-[0_0_8px_#00ffcc]" d="M400 300 L450 350 L550 330 L600 400" fill="none" stroke="#00ffcc" stroke-dasharray="8,8" stroke-width="4"></path>
+<circle class="animate-pulse" cx="600" cy="400" fill="#00ffcc" r="10"></circle>
+</svg>
+<div class="absolute bottom-8 right-8">
+<button class="bg-primary/20 border border-primary text-primary px-4 py-2 font-label text-sm uppercase tracking-widest hover:bg-primary hover:text-on-primary transition-all duration-300">
+                        Recalculate Path
+                    </button>
+</div>
+</div>
+</div>
+<!-- Right Column: Massive Interaction Buttons -->
+<div class="lg:col-span-4 flex flex-col gap-6 py-6 h-full">
+<!-- Secure Zone Button -->
+<button class="group flex items-center justify-between p-6 bg-surface-container-high neon-border-cyan rounded-xl hover:bg-secondary/10 transition-all duration-300">
+<div class="text-left">
+<div class="font-label text-secondary text-xs uppercase tracking-widest mb-1">Priority One</div>
+<div class="font-headline font-bold text-xl text-white">Find Nearest Secure Zone</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-4xl group-hover:scale-110 transition-transform">location_on</span>
+</button>
+<!-- Alert Contacts Button -->
+<button class="group flex items-center justify-between p-6 bg-surface-container-high neon-border-pink rounded-xl hover:bg-primary/10 transition-all duration-300">
+<div class="text-left">
+<div class="font-label text-primary text-xs uppercase tracking-widest mb-1">Distress Signal</div>
+<div class="font-headline font-bold text-xl text-white">Alert Emergency Contacts</div>
+</div>
+<span class="material-symbols-outlined text-primary text-4xl group-hover:scale-110 transition-transform">emergency_share</span>
+</button>
+<!-- Voice Assist Button -->
+<button class="group flex items-center justify-between p-6 bg-surface-container-high border border-tertiary/30 rounded-xl hover:bg-tertiary/10 transition-all duration-300 shadow-[inset_0_0_12px_rgba(255,224,74,0.05)]">
+<div class="text-left">
+<div class="font-label text-tertiary text-xs uppercase tracking-widest mb-1">Aegis AI Guidance</div>
+<div class="font-headline font-bold text-xl text-white">Voice Assistance</div>
+</div>
+<span class="material-symbols-outlined text-tertiary text-4xl group-hover:scale-110 transition-transform">record_voice_over</span>
+</button>
+<!-- Environment Data (Bento style small cards) -->
+<div class="grid grid-cols-2 gap-4 mt-auto">
+<div class="p-4 bg-surface-container border border-white/5 rounded-lg">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">Signal Strength</div>
+<div class="font-headline font-bold text-secondary">98.2%</div>
+</div>
+<div class="p-4 bg-surface-container border border-white/5 rounded-lg">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">Battery Reserve</div>
+<div class="font-headline font-bold text-primary">02:14:00</div>
+</div>
+<div class="p-4 bg-surface-container border border-white/5 rounded-lg col-span-2">
+<div class="font-label text-[10px] text-on-surface-variant uppercase mb-1">Nearest Operator</div>
+<div class="font-headline font-bold text-white flex items-center justify-between">
+                        NEO-DISTRICT 7 <span class="text-[10px] text-secondary">CONNECTED</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Persistent High-Visibility Status Bar -->
+<div class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-slate-950/90 backdrop-blur-xl border-t border-pink-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] lg:px-24">
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400">
+<span class="material-symbols-outlined" data-icon="route">route</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Route</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-pink-500/20 text-pink-400 rounded-xl p-2 drop-shadow-[0_0_5px_rgba(255,45,120,0.6)] animate-pulse">
+<span class="material-symbols-outlined" data-icon="policy" style="font-variation-settings: 'FILL' 1;">policy</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Safety</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Status</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Profile</span>
+</div>
+</div>
+<!-- Background Decorative Elements -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-20">
+<div class="absolute top-0 w-full h-px bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+<div class="absolute bottom-0 w-full h-px bg-gradient-to-r from-transparent via-secondary to-transparent"></div>
+<div class="absolute left-0 h-full w-px bg-gradient-to-b from-transparent via-primary to-transparent"></div>
+<div class="absolute right-0 h-full w-px bg-gradient-to-b from-transparent via-secondary to-transparent"></div>
+</div>
+</body></html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SafeRoute Pulse — AI-powered urban navigation that prioritises your safety over speed." />
+  <title>SafeRoute Pulse — AegisPath Navigation</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body:     ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060f1a',
+              900: '#0d1b2a',
+              800: '#0f2236',
+              700: '#162840',
+              600: '#1e3650',
+              500: '#284d72',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="/static/css/custom.css" />
+
+  <style>
+    html, body { height: 100%; background: #0d1b2a; }
+    /* Prevent layout shift while map loads */
+    #map { min-height: 280px; background: #0d1b2a; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-navy-900 text-slate-100 font-body antialiased">
+
+  <!-- ARIA live region (screen readers) -->
+  <div id="live-region" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <!-- ══════════════════════════════════════════════════════════ HEADER -->
+  <header class="sticky top-0 z-50 bg-navy-800/90 backdrop-blur-xl border-b border-white/8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+
+      <!-- Brand -->
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <div class="w-9 h-9 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center">
+          <span class="material-symbols-outlined icon-fill text-teal-400 text-xl">shield</span>
+        </div>
+        <div>
+          <h1 class="headline text-base font-bold text-slate-100 leading-none">SafeRoute Pulse</h1>
+          <p class="text-xs text-slate-500 leading-none mt-0.5 hidden sm:block">AegisPath Navigation Engine</p>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="flex items-center gap-2 text-xs text-slate-500" aria-label="System status">
+        <div id="status-dot" class="w-2 h-2 rounded-full bg-teal-400"></div>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════ MAIN GRID -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+
+      <!-- ══════════════════════════════════ LEFT PANEL — Search -->
+      <aside class="lg:col-span-4 space-y-4">
+
+        <!-- Search Card -->
+        <div class="rounded-3xl border border-white/10 bg-navy-800 p-5 shadow-2xl">
+
+          <div class="mb-5">
+            <h2 class="headline text-lg font-bold text-slate-100">Find Your Safest Route</h2>
+            <p class="text-sm text-slate-400 mt-1">AI-powered safety analysis for urban journeys</p>
+          </div>
+
+          <form id="search-form" novalidate class="space-y-4">
+
+            <!-- Origin -->
+            <div class="input-wrapper relative">
+              <label for="origin-input" class="block text-xs font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+                From
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <span class="w-3 h-3 rounded-full border-2 border-sky-400 block"></span>
+                </span>
+                <input
+                  id="origin-input"
+                  type="text"
+                  placeholder="Starting point"
+                  autocomplete="off"
+                  aria-label="Origin address"
+                  aria-autocomplete="list"
+                  aria-controls="origin-suggestions"
+                  class="w-full bg-navy-700/70 border border-white/10 rounded-2xl pl-10 pr-4 py-3 text-sm
+                         placeholder:text-slate-500 text-slate-100
+                         focus:outline-none focus:border-teal-400/50 focus:ring-1 focus:ring-teal-400/20
+                         transition-all duration-200"
+                />
+                <div id="origin-suggestions" role="listbox" aria-label="Origin suggestions" class="autocomplete-list hidden"></div>
+              </div>
+            </div>
+
+            <!-- Connector -->
+            <div class="pl-4 -my-1 flex items-center gap-2">
+              <div class="w-px h-5 bg-gradient-to-b from-sky-400/40 to-teal-400/40"></div>
+              <span class="text-xs text-slate-600 font-mono">→</span>
+            </div>
+
+            <!-- Destination -->
+            <div class="input-wrapper relative">
+              <label for="destination-input" class="block text-xs font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+                To
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <span class="w-3 h-3 rounded-full bg-teal-400 block"></span>
+                </span>
+                <input
+                  id="destination-input"
+                  type="text"
+                  placeholder="Destination"
+                  autocomplete="off"
+                  aria-label="Destination address"
+                  aria-autocomplete="list"
+                  aria-controls="destination-suggestions"
+                  class="w-full bg-navy-700/70 border border-white/10 rounded-2xl pl-10 pr-4 py-3 text-sm
+                         placeholder:text-slate-500 text-slate-100
+                         focus:outline-none focus:border-teal-400/50 focus:ring-1 focus:ring-teal-400/20
+                         transition-all duration-200"
+                />
+                <div id="destination-suggestions" role="listbox" aria-label="Destination suggestions" class="autocomplete-list hidden"></div>
+              </div>
+            </div>
+
+            <!-- Travel Mode -->
+            <div>
+              <p class="block text-xs font-semibold text-slate-400 tracking-wider uppercase mb-1.5">Travel Mode</p>
+              <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-navy-700/40 rounded-2xl border border-white/6" role="group" aria-label="Travel mode">
+                <button type="button" class="mode-btn active flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl border border-transparent text-slate-400 transition-base text-xs font-medium" data-mode="WALKING" aria-pressed="true">
+                  <span class="material-symbols-outlined text-base">directions_walk</span>Walk
+                </button>
+                <button type="button" class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl border border-transparent text-slate-400 transition-base text-xs font-medium" data-mode="DRIVE" aria-pressed="false">
+                  <span class="material-symbols-outlined text-base">directions_car</span>Drive
+                </button>
+                <button type="button" class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl border border-transparent text-slate-400 transition-base text-xs font-medium" data-mode="BICYCLE" aria-pressed="false">
+                  <span class="material-symbols-outlined text-base">directions_bike</span>Bike
+                </button>
+                <button type="button" class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl border border-transparent text-slate-400 transition-base text-xs font-medium" data-mode="TRANSIT" aria-pressed="false">
+                  <span class="material-symbols-outlined text-base">directions_transit</span>Transit
+                </button>
+              </div>
+            </div>
+
+            <!-- Time of Day -->
+            <div>
+              <label for="time-of-day" class="block text-xs font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
+                Time
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <span class="material-symbols-outlined text-base text-slate-500">schedule</span>
+                </span>
+                <select
+                  id="time-of-day"
+                  class="w-full appearance-none bg-navy-700/70 border border-white/10 rounded-2xl pl-10 pr-8 py-3 text-sm
+                         text-slate-200 focus:outline-none focus:border-teal-400/50 focus:ring-1 focus:ring-teal-400/20
+                         transition-all duration-200">
+                  <option value="">Current time</option>
+                  <option value="early morning (5-8am)">Early Morning (5–8am)</option>
+                  <option value="morning rush (8-10am)">Morning Rush (8–10am)</option>
+                  <option value="midday (10am-3pm)">Midday (10am–3pm)</option>
+                  <option value="evening rush (3-7pm)">Evening Rush (3–7pm)</option>
+                  <option value="night (7pm-midnight)">Night (7pm–midnight)</option>
+                  <option value="late night (midnight-5am)">Late Night (midnight–5am)</option>
+                </select>
+                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <span class="material-symbols-outlined text-base text-slate-500">expand_more</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button
+              id="search-btn"
+              type="submit"
+              aria-label="Find the safest route"
+              class="w-full flex items-center justify-center gap-2.5
+                     bg-teal-500 hover:bg-teal-400 active:scale-[0.98]
+                     text-navy-900 font-semibold text-sm py-3.5 rounded-2xl
+                     transition-all duration-200
+                     disabled:opacity-50 disabled:cursor-not-allowed
+                     focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-800">
+              <svg id="search-btn-spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="30 60"/>
+              </svg>
+              <span class="material-symbols-outlined icon-fill text-lg">shield</span>
+              <span id="search-btn-text">Find Safest Route</span>
+            </button>
+
+          </form>
+        </div>
+
+        <!-- Info card (visible always) -->
+        <div class="rounded-2xl border border-white/8 bg-navy-800/50 px-5 py-4 hidden sm:block">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            SafeRoute Pulse combines Google Maps routing with AI safety intelligence to recommend
+            routes based on lighting, pedestrian activity, road type, and incident risk —
+            not just distance or time.
+          </p>
+        </div>
+      </aside>
+
+      <!-- ══════════════════════════════════ RIGHT PANEL — Map + Results -->
+      <main class="lg:col-span-8 space-y-4" aria-label="Map and route results">
+
+        <!-- Map Container -->
+        <div class="map-wrapper relative h-64 sm:h-72 lg:h-80 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+          <div id="map"></div>
+
+          <!-- Map empty-state overlay -->
+          <div id="map-overlay"
+               class="absolute inset-0 bg-navy-900/70 glass flex flex-col items-center justify-center transition-opacity duration-300"
+               aria-hidden="true">
+            <div class="w-14 h-14 rounded-3xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-3">
+              <span class="material-symbols-outlined icon-fill text-teal-400 text-2xl">map</span>
+            </div>
+            <p class="text-sm text-slate-400">Your route will appear here</p>
+          </div>
+        </div>
+
+        <!-- ── RESULTS AREA ── -->
+        <div id="results-area">
+
+          <!-- ── IDLE STATE ── -->
+          <div id="state-idle" class="rounded-3xl border border-white/8 bg-navy-800/50 p-8 text-center">
+            <div class="w-16 h-16 rounded-3xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mx-auto mb-4">
+              <span class="material-symbols-outlined icon-fill text-teal-400 text-3xl">explore</span>
+            </div>
+            <h3 class="headline text-base font-bold text-slate-200 mb-2">Ready to Navigate Safely</h3>
+            <p class="text-sm text-slate-400 max-w-sm mx-auto leading-relaxed">
+              Enter your origin and destination to receive an AI-powered safety analysis
+              of available routes.
+            </p>
+
+            <!-- Feature pills -->
+            <div class="flex flex-wrap justify-center gap-2 mt-5">
+              <span class="inline-flex items-center gap-1.5 text-xs text-teal-400 bg-teal-400/8 border border-teal-400/20 rounded-full px-3 py-1.5">
+                <span class="material-symbols-outlined icon-fill text-sm">auto_awesome</span> AI Safety Scoring
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-xs text-sky-400 bg-sky-400/8 border border-sky-400/20 rounded-full px-3 py-1.5">
+                <span class="material-symbols-outlined icon-fill text-sm">route</span> Route Comparison
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-white/5 border border-white/10 rounded-full px-3 py-1.5">
+                <span class="material-symbols-outlined icon-fill text-sm">offline_bolt</span> Offline Fallback
+              </span>
+            </div>
+          </div>
+
+          <!-- ── LOADING STATE ── -->
+          <div id="state-loading" class="hidden space-y-4" aria-busy="true" aria-label="Loading route analysis">
+
+            <!-- Progress message -->
+            <div class="flex items-center gap-3 px-5 py-3 rounded-2xl border border-teal-500/20 bg-teal-500/5">
+              <svg class="w-4 h-4 text-teal-400 animate-spin flex-shrink-0" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="30 60"/>
+              </svg>
+              <p class="text-sm text-teal-300">Calculating safest routes and running safety analysis…</p>
+            </div>
+
+            <!-- Skeleton: Recommended Card -->
+            <div class="rounded-3xl border border-white/6 bg-navy-800/40 p-5 space-y-3">
+              <div class="flex items-start justify-between">
+                <div class="space-y-2">
+                  <div class="skeleton h-3 w-24 rounded-full"></div>
+                  <div class="skeleton h-6 w-40 rounded-xl"></div>
+                  <div class="skeleton h-3 w-28 rounded-full"></div>
+                </div>
+                <div class="skeleton h-14 w-14 rounded-2xl"></div>
+              </div>
+              <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <div class="skeleton h-16 rounded-xl"></div>
+                <div class="skeleton h-16 rounded-xl"></div>
+                <div class="skeleton h-16 rounded-xl"></div>
+                <div class="skeleton h-16 rounded-xl"></div>
+              </div>
+              <div class="skeleton h-12 w-full rounded-2xl mt-2"></div>
+            </div>
+
+            <!-- Skeleton: Alt cards -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-2xl border border-white/6 bg-navy-800/30 p-4 space-y-2">
+                <div class="skeleton h-4 w-20 rounded-full"></div>
+                <div class="skeleton h-3 w-28 rounded-full"></div>
+                <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+              </div>
+              <div class="rounded-2xl border border-white/6 bg-navy-800/30 p-4 space-y-2">
+                <div class="skeleton h-4 w-20 rounded-full"></div>
+                <div class="skeleton h-3 w-28 rounded-full"></div>
+                <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ── RESULTS STATE ── -->
+          <div id="state-results" class="hidden">
+            <div id="results-content" class="space-y-4"></div>
+          </div>
+
+          <!-- ── ERROR STATE ── -->
+          <div id="state-error" class="hidden rounded-3xl border border-red-500/20 bg-red-500/5 p-8 text-center">
+            <div class="w-14 h-14 rounded-3xl bg-red-500/10 border border-red-500/25 flex items-center justify-center mx-auto mb-4">
+              <span class="material-symbols-outlined icon-fill text-red-400 text-2xl">error</span>
+            </div>
+            <h3 class="headline text-base font-bold text-slate-200 mb-2">Unable to Load Routes</h3>
+            <p id="error-message" class="text-sm text-slate-400 mb-5">Something went wrong. Please try again.</p>
+            <button
+              id="retry-btn"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/8 hover:bg-white/12
+                     text-sm text-slate-200 font-medium transition-base border border-white/10">
+              <span class="material-symbols-outlined text-base">refresh</span>
+              Try Again
+            </button>
+          </div>
+
+        </div><!-- /results-area -->
+      </main>
+
+    </div><!-- /grid -->
+  </div><!-- /container -->
+
+  <!-- ══════════════════════════════════════════════════════════ FOOTER -->
+  <footer class="mt-10 border-t border-white/5 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <span>SafeRoute Pulse · AegisPath Navigation Engine</span>
+      <span>Powered by Google Maps Platform · Vertex AI</span>
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════════════════════════════ GOOGLE MAPS JS -->
+  <script>
+    // Called by Maps JS API after load
+    window.initMap = window.initMap || function() {};
+  </script>
+  <script src="/static/js/app.js" defer></script>
+  <script
+    async
+    defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ maps_api_key }}&callback=initMap&libraries=places,geometry&loading=async"
+  ></script>
+
+</body>
+</html>

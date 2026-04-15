@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AEGISPATH | Safety-Optimized Navigation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&amp;family=Inter:wght@300;400;600&amp;family=Space_Grotesk:wght@300;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-fixed-variant": "#8c0038",
+                    "surface-container-lowest": "#0a0a12",
+                    "surface-tint": "#ff2d78",
+                    "primary-fixed-dim": "#ff80aa",
+                    "on-primary-container": "#ffe0ec",
+                    "tertiary": "#ffe04a",
+                    "secondary-fixed": "#c0fff4",
+                    "surface-dim": "#0f0f1a",
+                    "on-surface": "#e8e0f0",
+                    "error": "#ff4444",
+                    "primary-container": "#b3004e",
+                    "on-surface-variant": "#a098b0",
+                    "on-primary": "#1a0010",
+                    "on-tertiary-fixed": "#1a1000",
+                    "surface-variant": "#1e1e30",
+                    "on-tertiary": "#1a1000",
+                    "on-background": "#e8e0f0",
+                    "on-primary-fixed": "#3d0020",
+                    "on-error": "#1a0000",
+                    "surface": "#0f0f1a",
+                    "on-tertiary-fixed-variant": "#665200",
+                    "primary": "#ff2d78",
+                    "surface-bright": "#1a1a2e",
+                    "secondary-container": "#004d3d",
+                    "primary-fixed": "#ffe0ec",
+                    "on-secondary-fixed": "#001a1a",
+                    "secondary": "#00ffcc",
+                    "background": "#0a0a12",
+                    "inverse-on-surface": "#0a0a12",
+                    "on-secondary": "#001a1a",
+                    "on-error-container": "#ffa0a0",
+                    "secondary-fixed-dim": "#00e6b8",
+                    "outline-variant": "#302840",
+                    "on-secondary-container": "#c0fff4",
+                    "tertiary-fixed-dim": "#ffe04a",
+                    "tertiary-fixed": "#fff0c0",
+                    "surface-container-low": "#111118",
+                    "error-container": "#3d0f0f",
+                    "surface-container-high": "#1e1e30",
+                    "inverse-primary": "#8c0038",
+                    "outline": "#5a5068",
+                    "tertiary-container": "#665200",
+                    "surface-container": "#141422",
+                    "on-tertiary-container": "#fff0c0",
+                    "on-secondary-fixed-variant": "#004d4d",
+                    "surface-container-highest": "#28283e",
+                    "inverse-surface": "#e8e0f0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Sora"],
+                    "body": ["Inter"],
+                    "label": ["Space Grotesk"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .neon-text-pink { text-shadow: 0 0 8px #ff2d78; }
+        .neon-text-cyan { text-shadow: 0 0 8px #00ffcc; }
+        .neon-border-pink { border: 1px solid rgba(255, 45, 120, 0.4); box-shadow: inset 0 0 8px rgba(255, 45, 120, 0.1); }
+        .neon-border-cyan { border: 1px solid rgba(0, 255, 204, 0.4); box-shadow: inset 0 0 8px rgba(0, 255, 204, 0.1); }
+        .scan-lines { background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 4px, 3px 100%; pointer-events: none; }
+        .map-gradient { background: radial-gradient(circle at center, transparent 0%, #0a0a12 90%); }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body selection:bg-primary selection:text-white overflow-hidden">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-slate-950/80 backdrop-blur-md border-b border-pink-500/30 shadow-[inset_0_0_12px_rgba(255,45,120,0.1)]">
+<div class="flex items-center gap-6">
+<span class="text-2xl font-black text-pink-500 drop-shadow-[0_0_8px_rgba(255,45,120,0.8)] font-headline">AEGISPATH</span>
+<div class="hidden md:flex gap-8 items-center h-full">
+<a class="font-headline font-bold tracking-tight text-pink-500 drop-shadow-[0_0_5px_currentColor] border-b-2 border-pink-500 py-1 transition-all" href="#">Route</a>
+<a class="font-headline font-bold tracking-tight text-slate-400 hover:text-cyan-400 transition-all duration-300" href="#">Safety</a>
+<a class="font-headline font-bold tracking-tight text-slate-400 hover:text-cyan-400 transition-all duration-300" href="#">Status</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-surface-container rounded-full border border-secondary/20">
+<span class="material-symbols-outlined text-secondary text-sm animate-pulse">shield_with_heart</span>
+<span class="font-label text-[10px] uppercase tracking-wider text-secondary">System Status: Active</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-slate-400 hover:text-cyan-400 cursor-pointer transition-all">notifications</span>
+<span class="material-symbols-outlined text-slate-400 hover:text-cyan-400 cursor-pointer transition-all">shield_with_heart</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Operator Shell) -->
+<aside class="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-slate-950 border-r border-pink-500/30 z-40 py-20 space-y-4">
+<div class="px-6 mb-8">
+<h3 class="font-headline font-bold text-pink-500 text-xl">OPERATOR</h3>
+<p class="font-label text-[10px] text-slate-400 uppercase tracking-widest">Active Session</p>
+</div>
+<nav class="flex flex-col w-full">
+<div class="px-4 mb-2">
+<div class="flex items-center gap-3 p-3 bg-pink-500/10 text-pink-500 border-r-4 border-pink-500 drop-shadow-[0_0_8px_rgba(255,45,120,0.4)] font-label font-medium transition-all cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span>Navigation</span>
+</div>
+</div>
+<div class="px-4 mb-2">
+<div class="flex items-center gap-3 p-3 text-slate-400 hover:bg-slate-900/50 hover:text-cyan-400 hover:pl-5 transition-all duration-300 font-label font-medium cursor-pointer">
+<span class="material-symbols-outlined">insights</span>
+<span>Analytics</span>
+</div>
+</div>
+<div class="px-4 mb-2">
+<div class="flex items-center gap-3 p-3 text-slate-400 hover:bg-slate-900/50 hover:text-cyan-400 hover:pl-5 transition-all duration-300 font-label font-medium cursor-pointer">
+<span class="material-symbols-outlined">grid_view</span>
+<span>Safety Grid</span>
+</div>
+</div>
+<div class="px-4 mb-2">
+<div class="flex items-center gap-3 p-3 text-slate-400 hover:bg-slate-900/50 hover:text-cyan-400 hover:pl-5 transition-all duration-300 font-label font-medium cursor-pointer">
+<span class="material-symbols-outlined">assessment</span>
+<span>Reports</span>
+</div>
+</div>
+<div class="px-4 mb-2">
+<div class="flex items-center gap-3 p-3 text-slate-400 hover:bg-slate-900/50 hover:text-cyan-400 hover:pl-5 transition-all duration-300 font-label font-medium cursor-pointer">
+<span class="material-symbols-outlined">lock</span>
+<span>Security</span>
+</div>
+</div>
+</nav>
+<div class="mt-auto px-6 py-6 border-t border-slate-900">
+<div class="bg-surface-variant p-4 rounded-xl neon-border-cyan">
+<p class="font-label text-[10px] text-cyan-400 uppercase mb-2">Route Pulse</p>
+<div class="flex items-baseline gap-1">
+<span class="text-2xl font-black text-on-surface">98</span>
+<span class="text-xs text-secondary">%</span>
+</div>
+<p class="text-[10px] text-slate-500 mt-1 uppercase tracking-tighter">Confidence Index</p>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas (The Map) -->
+<main class="lg:ml-64 pt-16 pb-24 lg:pb-0 h-screen relative overflow-hidden">
+<!-- Background Map Layer -->
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full grayscale brightness-[0.3] contrast-[1.2] opacity-40">
+<img class="w-full h-full object-cover" data-alt="abstract top down 3d city map wireframe with dark navy and black aesthetic neon street grid patterns" data-location="Tokyo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxsno4BY6S5rgWvz1Sx9SRE5zOmWsPdw61NCYDxOmQWJ-0ca8jZG8UO99RJG48Ka3XJoZWbv6bsQF4wUvhA2ZbPCRHOzDzdMayEcG6zyu-xTlwMZ3FmmOzhzS56K1vjKarYvHw43sfAIddRbN2T6RSGMZlEPfgA-N9MI0_naR49JAphCMbjLKd4aU4x8fWecBmb-0ektI_TJQ3y36k1o8O_HC-fv69JjwaJy181bShOULDf8AMn9r_V1h6J39LBWsbIXGAWV3fEois"/>
+</div>
+<div class="absolute inset-0 map-gradient"></div>
+<div class="absolute inset-0 scan-lines opacity-20"></div>
+</div>
+<!-- Interactive Route Layer (SVG Mockup) -->
+<div class="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+<svg class="w-full h-full" viewbox="0 0 1000 1000">
+<path class="drop-shadow-[0_0_12px_rgba(0,255,204,0.8)]" d="M200,800 L400,600 L450,400 L700,300 L850,150" fill="none" stroke="#00ffcc" stroke-linecap="round" stroke-width="6"></path>
+<!-- Destination Point -->
+<circle class="animate-ping" cx="850" cy="150" fill="#ff2d78" r="10"></circle>
+<circle cx="850" cy="150" fill="#ff2d78" r="6"></circle>
+<!-- Current Location -->
+<circle class="drop-shadow-[0_0_8px_#00ffcc]" cx="200" cy="800" fill="#00ffcc" r="8"></circle>
+<!-- Safety Marker A -->
+<g class="animate-pulse">
+<circle cx="450" cy="400" fill="none" opacity="0.6" r="15" stroke="#ffe04a" stroke-width="2"></circle>
+<circle cx="450" cy="400" fill="#ffe04a" r="4"></circle>
+</g>
+</svg>
+</div>
+<!-- Floating UI Panels -->
+<div class="absolute top-6 left-6 z-20 flex flex-col gap-4 pointer-events-auto">
+<!-- Route Summary Card -->
+<div class="bg-slate-950/80 backdrop-blur-xl p-6 rounded-2xl neon-border-cyan w-72">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h2 class="font-headline font-bold text-on-background text-lg leading-tight">Shibuya Crossing</h2>
+<p class="font-label text-[10px] text-slate-400 uppercase">Target Destination</p>
+</div>
+<div class="bg-secondary/20 px-2 py-1 rounded text-secondary font-label text-[10px] font-bold">98% SAFE</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div class="space-y-1">
+<p class="font-label text-[9px] text-slate-500 uppercase tracking-widest">ETA</p>
+<p class="text-xl font-bold font-headline neon-text-cyan">14 MIN</p>
+</div>
+<div class="space-y-1">
+<p class="font-label text-[9px] text-slate-500 uppercase tracking-widest">Distance</p>
+<p class="text-xl font-bold font-headline">2.4 KM</p>
+</div>
+</div>
+<button class="w-full py-3 bg-primary/10 border border-primary text-primary font-label text-xs font-bold uppercase tracking-widest rounded-xl hover:bg-primary hover:text-on-primary transition-all duration-300 shadow-[0_0_16px_rgba(255,45,120,0.2)]">
+                    Engage Safety Path
+                </button>
+</div>
+<!-- Lighting Optimization Card -->
+<div class="bg-slate-950/60 backdrop-blur-md p-4 rounded-2xl border border-slate-800 w-72">
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-tertiary">light_mode</span>
+<h3 class="font-headline font-bold text-sm text-on-background">Optimal Lighting Path</h3>
+</div>
+<p class="text-xs text-slate-400 leading-relaxed">
+                    Routing through streets with <span class="text-tertiary font-medium">92% verified active lighting</span> and civilian traffic.
+                </p>
+</div>
+</div>
+<!-- Alert Cards (Asymmetric/Bento style overlap) -->
+<div class="absolute bottom-6 right-6 z-20 flex flex-col gap-4 pointer-events-auto">
+<div class="bg-surface-container-highest p-4 rounded-xl neon-border-pink w-80 translate-x-4">
+<div class="flex gap-4 items-center">
+<div class="bg-primary/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary">warning</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-sm text-primary">Localized Safety Alert</h4>
+<p class="text-[11px] text-slate-300">Construction on 5th Ave: Foot traffic diverted through low-light zone.</p>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-xl border border-slate-700 w-80">
+<div class="flex gap-4 items-center">
+<div class="bg-secondary/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-secondary">security</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-sm text-secondary">Proximity Patrol</h4>
+<p class="text-[11px] text-slate-300">Aegis Guardian Unit #402 stationed at Next Junction.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-slate-950/90 backdrop-blur-xl border-t border-pink-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+<div class="flex flex-col items-center justify-center bg-pink-500/20 text-pink-400 rounded-xl p-2 drop-shadow-[0_0_5px_rgba(255,45,120,0.6)] animate-pulse">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">route</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Route</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400 transition-all">
+<span class="material-symbols-outlined">policy</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Safety</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400 transition-all">
+<span class="material-symbols-outlined">sensors</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Status</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-500 hover:text-cyan-400 transition-all">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label text-[10px] uppercase tracking-widest mt-1">Profile</span>
+</div>
+</nav>
+<!-- Footer (Embedded/Contextual) -->
+<footer class="hidden lg:flex fixed bottom-0 left-64 right-0 z-10 w-[calc(100%-16rem)] py-4 px-8 flex justify-between items-center bg-slate-950/50 border-t border-slate-900 pointer-events-none">
+<p class="font-label text-[10px] uppercase text-slate-600">© 2024 AEGISPATH ENGINE. ALL RIGHTS RESERVED.</p>
+<div class="flex gap-6 pointer-events-auto">
+<a class="font-label text-[10px] uppercase text-slate-600 hover:text-pink-400 transition-colors" href="#">Privacy Protocol</a>
+<a class="font-label text-[10px] uppercase text-slate-600 hover:text-pink-400 transition-colors" href="#">Safety Standards</a>
+<a class="font-label text-[10px] uppercase text-slate-600 hover:text-pink-400 transition-colors" href="#">Terms of Service</a>
+</div>
+</footer>
+</body></html>

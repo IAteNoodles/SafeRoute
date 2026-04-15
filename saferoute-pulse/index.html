@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SafeRoute Pulse — AI-powered urban navigation that prioritises safety over speed, powered by Google Maps and Gemini AI." />
+  <meta name="theme-color" content="#0d1b2a" />
+
+  <!-- Open Graph -->
+  <meta property="og:title"       content="SafeRoute Pulse" />
+  <meta property="og:description" content="Find the safest route, not just the fastest." />
+  <meta property="og:type"        content="website" />
+
+  <title>SafeRoute Pulse — Safe Navigation</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN (production: replace with compiled build) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body:     ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="/static/css/custom.css" />
+</head>
+
+<body class="min-h-screen font-body antialiased" style="background:#0d1b2a;color:#e2e8f0">
+
+  <!-- Skip navigation link (keyboard / screen-reader users) -->
+  <a href="#main-content"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50
+            focus:px-4 focus:py-2 focus:rounded-xl focus:bg-teal-400 focus:text-slate-900 focus:font-semibold">
+    Skip to main content
+  </a>
+
+  <!-- ARIA live region — announces state changes to screen readers -->
+  <div id="live-region"
+       role="status"
+       aria-live="polite"
+       aria-atomic="true"
+       class="sr-only">
+  </div>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header role="banner" style="background:#0f2236;border-bottom:1px solid rgba(255,255,255,0.08)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+
+      <div class="flex items-center gap-3 flex-shrink-0">
+        <!-- Logo container -->
+        <div style="width:36px;height:36px;border-radius:14px;background:rgba(20,184,166,0.12);border:1px solid rgba(20,184,166,0.3)"
+             class="flex items-center justify-center"
+             aria-hidden="true">
+          <span class="material-symbols-outlined icon-fill" style="color:#2dd4bf;font-size:20px">shield</span>
+        </div>
+
+        <div>
+          <p class="headline font-bold leading-none" style="font-size:1rem">SafeRoute Pulse</p>
+          <p class="hidden sm:block leading-none mt-0.5" style="font-size:0.7rem;color:#64748b">
+            AegisPath Navigation Engine
+          </p>
+        </div>
+      </div>
+
+      <!-- System status -->
+      <div class="flex items-center gap-2" aria-label="System status" role="status">
+        <div id="status-dot"
+             class="w-2 h-2 rounded-full"
+             style="background:#2dd4bf"
+             aria-hidden="true">
+        </div>
+        <span id="status-text" style="font-size:0.75rem;color:#64748b">Ready</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+  <main id="main-content" role="main">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+
+        <!-- ═══════ LEFT PANEL — Search ═══════ -->
+        <aside aria-label="Route search" class="lg:col-span-4 space-y-4">
+
+          <!-- Search card -->
+          <div class="rounded-3xl p-5 shadow-2xl"
+               style="background:#0f2236;border:1px solid rgba(255,255,255,0.1)">
+
+            <hgroup class="mb-5">
+              <h1 class="headline font-bold" style="font-size:1.125rem">Find Your Safest Route</h1>
+              <p style="font-size:0.875rem;color:#94a3b8;margin-top:4px">
+                AI-powered safety analysis · real-time routing
+              </p>
+            </hgroup>
+
+            <form id="search-form" novalidate aria-label="Route search form">
+              <div class="space-y-4">
+
+                <!-- Origin -->
+                <div class="input-wrapper relative">
+                  <label for="origin-input"
+                         class="block font-semibold tracking-widest uppercase mb-1.5"
+                         style="font-size:0.7rem;color:#94a3b8">
+                    From
+                  </label>
+                  <div class="relative">
+                    <!-- Dot indicator -->
+                    <span aria-hidden="true"
+                          class="absolute pointer-events-none"
+                          style="left:14px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;border:2px solid #38bdf8;display:block">
+                    </span>
+                    <input
+                      id="origin-input"
+                      type="search"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="200"
+                      placeholder="Starting point"
+                      aria-label="Starting point"
+                      aria-autocomplete="list"
+                      aria-controls="origin-suggestions"
+                      aria-describedby="origin-hint"
+                      class="w-full rounded-2xl py-3 pl-10 pr-4 text-sm
+                             placeholder:text-slate-500
+                             focus:outline-none transition-all duration-200"
+                      style="background:rgba(22,40,64,0.7);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0"
+                    />
+                    <div id="origin-suggestions"
+                         role="listbox"
+                         aria-label="Origin suggestions"
+                         class="autocomplete-list hidden">
+                    </div>
+                  </div>
+                  <p id="origin-hint" class="sr-only">Start typing an address or place name. Suggestions will appear.</p>
+                </div>
+
+                <!-- Route connector -->
+                <div aria-hidden="true" class="pl-4 flex items-center gap-2 -my-1">
+                  <div style="width:1px;height:18px;background:linear-gradient(to bottom, rgba(56,189,248,0.3), rgba(45,212,191,0.3))"></div>
+                </div>
+
+                <!-- Destination -->
+                <div class="input-wrapper relative">
+                  <label for="destination-input"
+                         class="block font-semibold tracking-widest uppercase mb-1.5"
+                         style="font-size:0.7rem;color:#94a3b8">
+                    To
+                  </label>
+                  <div class="relative">
+                    <span aria-hidden="true"
+                          class="absolute pointer-events-none"
+                          style="left:14px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#2dd4bf;display:block">
+                    </span>
+                    <input
+                      id="destination-input"
+                      type="search"
+                      autocomplete="off"
+                      spellcheck="false"
+                      maxlength="200"
+                      placeholder="Destination"
+                      aria-label="Destination"
+                      aria-autocomplete="list"
+                      aria-controls="destination-suggestions"
+                      aria-describedby="destination-hint"
+                      class="w-full rounded-2xl py-3 pl-10 pr-4 text-sm
+                             placeholder:text-slate-500
+                             focus:outline-none transition-all duration-200"
+                      style="background:rgba(22,40,64,0.7);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0"
+                    />
+                    <div id="destination-suggestions"
+                         role="listbox"
+                         aria-label="Destination suggestions"
+                         class="autocomplete-list hidden">
+                    </div>
+                  </div>
+                  <p id="destination-hint" class="sr-only">Start typing an address or place name. Suggestions will appear.</p>
+                </div>
+
+                <!-- Travel mode -->
+                <fieldset>
+                  <legend class="block font-semibold tracking-widest uppercase mb-1.5"
+                          style="font-size:0.7rem;color:#94a3b8">
+                    Travel Mode
+                  </legend>
+                  <div class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl"
+                       style="background:rgba(22,40,64,0.4);border:1px solid rgba(255,255,255,0.06)">
+                    <button type="button"
+                            class="mode-btn active flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl
+                                   border border-transparent font-medium transition-base"
+                            style="font-size:0.7rem;color:#94a3b8"
+                            data-mode="WALKING"
+                            aria-pressed="true">
+                      <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">directions_walk</span>
+                      Walk
+                    </button>
+                    <button type="button"
+                            class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl
+                                   border border-transparent font-medium transition-base"
+                            style="font-size:0.7rem;color:#94a3b8"
+                            data-mode="DRIVE"
+                            aria-pressed="false">
+                      <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">directions_car</span>
+                      Drive
+                    </button>
+                    <button type="button"
+                            class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl
+                                   border border-transparent font-medium transition-base"
+                            style="font-size:0.7rem;color:#94a3b8"
+                            data-mode="BICYCLE"
+                            aria-pressed="false">
+                      <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">directions_bike</span>
+                      Bike
+                    </button>
+                    <button type="button"
+                            class="mode-btn flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl
+                                   border border-transparent font-medium transition-base"
+                            style="font-size:0.7rem;color:#94a3b8"
+                            data-mode="TRANSIT"
+                            aria-pressed="false">
+                      <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">directions_transit</span>
+                      Transit
+                    </button>
+                  </div>
+                </fieldset>
+
+                <!-- Auto-detected time context -->
+                <div id="time-badge"
+                     class="flex items-center gap-2 px-3 py-2 rounded-xl"
+                     style="background:rgba(20,184,166,0.07);border:1px solid rgba(20,184,166,0.15)"
+                     aria-label="Detected time context" aria-live="polite">
+                  <span class="material-symbols-outlined" style="font-size:14px;color:#5eead4" aria-hidden="true">schedule</span>
+                  <span id="time-badge-text" style="font-size:0.75rem;color:#5eead4">Detecting time…</span>
+                </div>
+
+                <!-- Submit -->
+                <button
+                  id="search-btn"
+                  type="submit"
+                  aria-label="Find the safest route between the entered locations"
+                  class="w-full flex items-center justify-center gap-2.5 font-semibold
+                         rounded-2xl py-3.5 transition-all duration-200 active:scale-[0.98]
+                         focus:outline-none"
+                  style="background:#14b8a6;color:#042f2e;font-size:0.875rem"
+                  onmouseover="this.style.background='#2dd4bf'"
+                  onmouseout="this.style.background='#14b8a6'">
+                  <!-- Loading spinner (hidden by default) -->
+                  <svg id="search-btn-spinner"
+                       class="hidden w-4 h-4 animate-spin"
+                       viewBox="0 0 24 24"
+                       fill="none"
+                       aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"
+                            stroke="currentColor" stroke-width="3"
+                            stroke-dasharray="30 60" />
+                  </svg>
+                  <span class="material-symbols-outlined icon-fill"
+                        style="font-size:18px"
+                        aria-hidden="true">shield</span>
+                  <span id="search-btn-text">Find Safest Route</span>
+                </button>
+
+              </div>
+            </form>
+          </div><!-- /search card -->
+
+          <!-- Weather widget (populated by JS after search) -->
+          <div id="weather-panel"
+               class="hidden rounded-2xl p-4"
+               aria-label="Current weather conditions"
+               style="background:#0f2236;border:1px solid rgba(255,255,255,0.08)">
+          </div>
+
+          <!-- About card -->
+          <div class="hidden sm:block rounded-2xl px-5 py-4"
+               style="background:rgba(15,34,54,0.5);border:1px solid rgba(255,255,255,0.07)">
+            <p style="font-size:0.75rem;color:#64748b;line-height:1.6">
+              SafeRoute Pulse combines Google Maps routing with AI safety intelligence
+              to rank routes by lighting, foot traffic, road type, and incident risk —
+              not just distance or time.
+            </p>
+          </div>
+
+        </aside>
+
+        <!-- ═══════ RIGHT PANEL — Map + Results ═══════ -->
+        <section
+          id="main-content-right"
+          aria-label="Map and route results"
+          class="lg:col-span-8 space-y-4">
+
+          <!-- Map -->
+          <div class="relative rounded-3xl overflow-hidden shadow-2xl"
+               style="height:288px;border:1px solid rgba(255,255,255,0.1)"
+               role="application"
+               aria-label="Interactive map showing routes">
+            <div id="map" style="width:100%;height:100%"></div>
+
+            <!-- Map empty-state overlay -->
+            <div id="map-overlay"
+                 class="absolute inset-0 flex flex-col items-center justify-center glass transition-opacity duration-300"
+                 style="background:rgba(13,27,42,0.72)"
+                 aria-hidden="true">
+              <div class="flex items-center justify-center mb-3"
+                   style="width:52px;height:52px;border-radius:18px;background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2)">
+                <span class="material-symbols-outlined icon-fill" style="font-size:26px;color:#2dd4bf">map</span>
+              </div>
+              <p style="font-size:0.875rem;color:#94a3b8">Your route will appear here</p>
+            </div>
+          </div>
+
+          <!-- Results area -->
+          <div id="results-area" aria-live="polite" aria-relevant="additions removals">
+
+            <!-- ─── IDLE ─── -->
+            <div id="state-idle" role="region" aria-label="Welcome">
+              <div class="rounded-3xl p-8 text-center"
+                   style="background:rgba(15,34,54,0.5);border:1px solid rgba(255,255,255,0.08)">
+                <div class="flex items-center justify-center mx-auto mb-4"
+                     style="width:60px;height:60px;border-radius:20px;background:rgba(20,184,166,0.1);border:1px solid rgba(20,184,166,0.2)">
+                  <span class="material-symbols-outlined icon-fill" style="font-size:30px;color:#2dd4bf" aria-hidden="true">explore</span>
+                </div>
+                <h2 class="headline font-bold mb-2" style="font-size:1rem">Ready to Navigate Safely</h2>
+                <p style="font-size:0.875rem;color:#94a3b8;max-width:360px;margin:0 auto;line-height:1.6">
+                  Enter your origin and destination to receive AI-powered safety analysis
+                  across all available routes.
+                </p>
+                <!-- Feature pills -->
+                <div class="flex flex-wrap justify-center gap-2 mt-5" role="list" aria-label="Features">
+                  <span role="listitem"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5"
+                        style="font-size:0.75rem;color:#2dd4bf;background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.2)">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:14px" aria-hidden="true">auto_awesome</span>
+                    AI Safety Scoring
+                  </span>
+                  <span role="listitem"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5"
+                        style="font-size:0.75rem;color:#38bdf8;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.2)">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:14px" aria-hidden="true">route</span>
+                    Route Comparison
+                  </span>
+                  <span role="listitem"
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5"
+                        style="font-size:0.75rem;color:#94a3b8;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1)">
+                    <span class="material-symbols-outlined icon-fill" style="font-size:14px" aria-hidden="true">cloud</span>
+                    Live Weather
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ─── LOADING ─── -->
+            <div id="state-loading"
+                 class="hidden space-y-4"
+                 role="region"
+                 aria-label="Loading"
+                 aria-busy="true">
+              <!-- Progress banner -->
+              <div class="flex items-center gap-3 px-4 py-3 rounded-2xl"
+                   style="background:rgba(20,184,166,0.05);border:1px solid rgba(20,184,166,0.2)">
+                <svg class="w-4 h-4 animate-spin flex-shrink-0"
+                     style="color:#2dd4bf"
+                     viewBox="0 0 24 24" fill="none"
+                     aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="30 60"/>
+                </svg>
+                <p style="font-size:0.875rem;color:#5eead4">Calculating safest routes and running safety analysis…</p>
+              </div>
+              <!-- Skeleton: recommended card -->
+              <div class="rounded-3xl p-5 space-y-3"
+                   style="background:rgba(15,34,54,0.4);border:1px solid rgba(255,255,255,0.06)"
+                   aria-hidden="true">
+                <div class="flex items-start justify-between">
+                  <div class="space-y-2">
+                    <div class="skeleton h-3 w-24 rounded-full"></div>
+                    <div class="skeleton h-6 w-44 rounded-xl"></div>
+                    <div class="skeleton h-3 w-32 rounded-full"></div>
+                  </div>
+                  <div class="skeleton rounded-2xl" style="width:52px;height:52px"></div>
+                </div>
+                <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <div class="skeleton h-16 rounded-xl"></div>
+                  <div class="skeleton h-16 rounded-xl"></div>
+                  <div class="skeleton h-16 rounded-xl"></div>
+                  <div class="skeleton h-16 rounded-xl"></div>
+                </div>
+              </div>
+              <!-- Skeleton: alt cards -->
+              <div class="grid grid-cols-2 gap-3" aria-hidden="true">
+                <div class="rounded-2xl p-4 space-y-2"
+                     style="background:rgba(15,34,54,0.3);border:1px solid rgba(255,255,255,0.05)">
+                  <div class="skeleton h-4 w-20 rounded-full"></div>
+                  <div class="skeleton h-3 w-32 rounded-full"></div>
+                  <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+                </div>
+                <div class="rounded-2xl p-4 space-y-2"
+                     style="background:rgba(15,34,54,0.3);border:1px solid rgba(255,255,255,0.05)">
+                  <div class="skeleton h-4 w-20 rounded-full"></div>
+                  <div class="skeleton h-3 w-32 rounded-full"></div>
+                  <div class="skeleton h-2 w-full rounded-full mt-2"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ─── RESULTS ─── -->
+            <div id="state-results"
+                 class="hidden"
+                 role="region"
+                 aria-label="Route analysis results">
+              <div id="results-content" class="space-y-4"></div>
+            </div>
+
+            <!-- ─── ERROR ─── -->
+            <div id="state-error"
+                 class="hidden rounded-3xl p-8 text-center"
+                 role="alert"
+                 aria-label="Error"
+                 style="border:1px solid rgba(248,113,113,0.2);background:rgba(248,113,113,0.04)">
+              <div class="flex items-center justify-center mx-auto mb-4"
+                   style="width:52px;height:52px;border-radius:18px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25)">
+                <span class="material-symbols-outlined icon-fill" style="font-size:26px;color:#f87171" aria-hidden="true">error</span>
+              </div>
+              <h2 class="headline font-bold mb-2" style="font-size:1rem">Unable to Load Routes</h2>
+              <p id="error-message" style="font-size:0.875rem;color:#94a3b8;margin-bottom:20px">
+                Something went wrong. Please try again.
+              </p>
+              <button
+                id="retry-btn"
+                class="inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 font-medium
+                       transition-base focus:outline-none"
+                style="font-size:0.875rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0"
+                aria-label="Retry route search">
+                <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">refresh</span>
+                Try Again
+              </button>
+            </div>
+
+          </div><!-- /results-area -->
+        </section>
+
+      </div><!-- /grid -->
+    </div><!-- /container -->
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer role="contentinfo"
+          class="mt-10 px-6 py-4"
+          style="border-top:1px solid rgba(255,255,255,0.05)">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2"
+         style="font-size:0.75rem;color:#475569">
+      <span>SafeRoute Pulse · AegisPath Navigation Engine</span>
+      <span>Powered by Google Maps Platform · Gemini AI · Weather API</span>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+  <!-- Config must load before app.js -->
+  <script src="/static/js/config.js"></script>
+  <!-- App (loads Maps API dynamically after reading config) -->
+  <script src="/static/js/app.js" defer></script>
+
+</body>
+</html>

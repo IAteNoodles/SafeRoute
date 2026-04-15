@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#0060ac",
+                        "on-secondary-container": "#00743a",
+                        "surface-dim": "#c9dcf3",
+                        "on-background": "#091d2e",
+                        "on-tertiary-fixed-variant": "#5c4300",
+                        "primary-container": "#2976c7",
+                        "surface-container": "#e3efff",
+                        "inverse-on-surface": "#e8f2ff",
+                        "inverse-surface": "#203243",
+                        "primary-fixed-dim": "#a4c9ff",
+                        "background": "#f7f9ff",
+                        "inverse-primary": "#a4c9ff",
+                        "surface-variant": "#d1e4fb",
+                        "secondary-container": "#83fba5",
+                        "on-tertiary-fixed": "#261a00",
+                        "on-tertiary-container": "#fffbff",
+                        "on-error": "#ffffff",
+                        "surface": "#f7f9ff",
+                        "secondary-fixed": "#83fba5",
+                        "error": "#ba1a1a",
+                        "primary": "#005da7",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#d1e4fb",
+                        "secondary-fixed-dim": "#66dd8b",
+                        "on-surface-variant": "#414751",
+                        "on-primary-fixed-variant": "#004883",
+                        "outline": "#717783",
+                        "tertiary-container": "#956e00",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#001c39",
+                        "tertiary": "#765700",
+                        "surface-bright": "#f7f9ff",
+                        "tertiary-fixed": "#ffdfa0",
+                        "on-tertiary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#091d2e",
+                        "primary-fixed": "#d4e3ff",
+                        "on-secondary-fixed": "#00210c",
+                        "on-primary-container": "#fdfcff",
+                        "outline-variant": "#c1c7d3",
+                        "secondary": "#006d36",
+                        "on-secondary-fixed-variant": "#005227",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#fbbc00",
+                        "surface-container-low": "#edf4ff",
+                        "surface-container-high": "#d9eaff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(209, 228, 251, 0.7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c1c7d3;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body min-h-screen">
+<!-- SideNavBar (Execution from JSON) -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-4 z-40 bg-slate-50 dark:bg-slate-900 h-full rounded-r-[3rem] w-72 shadow-[32px_0_64px_-20px_rgba(0,0,0,0.06)] hidden md:flex">
+<div class="mb-10 px-4 pt-6">
+<h1 class="text-lg font-black text-blue-800 dark:text-blue-200 font-headline">Aegis Guardian</h1>
+<p class="text-xs text-slate-500 font-medium mt-1">Current Status: Protected</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined mr-3">home_pin</span>
+<span class="font-headline font-medium">Home</span>
+</a>
+<a class="flex items-center px-4 py-3 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-100 rounded-full mx-2 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined mr-3">verified_user</span>
+<span class="font-headline font-semibold">Safe Zones</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined mr-3">sos</span>
+<span class="font-headline font-medium">Emergency</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined mr-3">history_edu</span>
+<span class="font-headline font-medium">Reports</span>
+</a>
+<a class="flex items-center px-4 py-3 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined mr-3">settings</span>
+<span class="font-headline font-medium">Settings</span>
+</a>
+</nav>
+<div class="mt-auto space-y-2 px-2 pb-6">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-headline font-bold text-sm tracking-wide shadow-lg shadow-primary/20 scale-95 active:scale-90 transition-all">
+                Start Route
+            </button>
+<div class="flex justify-around pt-6 text-slate-400 text-xs">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">help</span> Help</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">lock</span> Privacy</span>
+</div>
+</div>
+</aside>
+<main class="md:ml-72 min-h-screen flex flex-col">
+<!-- TopAppBar (Execution from JSON) -->
+<header class="w-full top-0 sticky flex justify-between items-center px-6 py-4 w-full bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-xl no-border bg-gradient-to-b from-blue-50/50 shadow-sm shadow-blue-900/5 z-30">
+<div class="flex items-center gap-4">
+<span class="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100 font-headline">AegisPath</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden sm:flex items-center bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant/15">
+<span class="material-symbols-outlined text-on-surface-variant text-lg mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm text-on-surface w-48" placeholder="Search safety zones..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="p-2 rounded-full text-blue-700 dark:text-blue-400 hover:bg-blue-100/50 transition-colors scale-95 active:scale-90">
+<span class="material-symbols-outlined">shield_with_heart</span>
+</button>
+<button class="md:hidden p-2 rounded-full text-slate-500">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Intelligence Feed Content -->
+<div class="p-6 md:p-10 space-y-10 max-w-7xl mx-auto w-full">
+<!-- Hero Header Section -->
+<section class="space-y-2">
+<h2 class="text-4xl md:text-5xl font-black text-on-surface font-headline tracking-tight">Safety Intelligence Feed</h2>
+<p class="text-on-surface-variant text-lg max-w-2xl">A curated real-time analysis of your surrounding environment, prioritizing serenity and proactive awareness.</p>
+</section>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Main Status Card (Large) -->
+<div class="md:col-span-8 bg-surface-container-lowest rounded-xl p-8 shadow-sm border border-outline-variant/10 flex flex-col justify-between min-h-[400px] overflow-hidden relative">
+<div class="relative z-10">
+<div class="flex items-center gap-3 mb-6">
+<span class="bg-secondary-container text-on-secondary-container px-4 py-1.5 rounded-full text-xs font-bold font-headline uppercase tracking-wider">Optimal Density</span>
+</div>
+<h3 class="text-3xl font-bold text-on-surface font-headline leading-tight">Pedestrian Activity &amp; Flow</h3>
+<p class="text-on-surface-variant mt-2 mb-8">Currently seeing steady, calming movement patterns in the downtown corridor.</p>
+<!-- Soft Chart Placeholder -->
+<div class="w-full h-48 bg-surface-container-low rounded-lg relative flex items-end p-6 gap-2">
+<div class="h-1/2 w-full bg-secondary-fixed-dim rounded-t-full"></div>
+<div class="h-2/3 w-full bg-secondary-container rounded-t-full"></div>
+<div class="h-3/4 w-full bg-primary-fixed-dim rounded-t-full"></div>
+<div class="h-4/5 w-full bg-secondary-fixed-dim rounded-t-full"></div>
+<div class="h-full w-full bg-primary-container rounded-t-full"></div>
+<div class="h-5/6 w-full bg-secondary-container rounded-t-full"></div>
+<div class="h-2/3 w-full bg-secondary-fixed-dim rounded-t-full"></div>
+<div class="h-3/4 w-full bg-primary-fixed-dim rounded-t-full"></div>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="text-xs font-headline font-bold text-primary opacity-30 tracking-widest">REAL-TIME FLOW DATA</span>
+</div>
+</div>
+</div>
+<div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-secondary-container/10 rounded-full blur-3xl"></div>
+</div>
+<!-- Lighting Density (Vertical Column) -->
+<div class="md:col-span-4 bg-primary text-on-primary rounded-xl p-8 flex flex-col justify-between min-h-[400px]">
+<div>
+<span class="material-symbols-outlined text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">light_mode</span>
+<h3 class="text-2xl font-bold font-headline mb-4">Lighting Density</h3>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between text-sm font-headline">
+<span>Lumen Saturation</span>
+<span>94%</span>
+</div>
+<div class="w-full h-2 bg-on-primary/20 rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed w-[94%] shadow-[0_0_8px_rgba(131,251,165,0.6)]"></div>
+</div>
+</div>
+<p class="text-on-primary/80 text-sm leading-relaxed">Infrastructure lighting is operating at peak efficiency across your current route. No dark zones detected within 500m.</p>
+</div>
+</div>
+<button class="w-full py-3 bg-on-primary text-primary rounded-full font-bold font-headline text-sm hover:bg-primary-fixed-dim transition-colors">
+                        View Light Map
+                    </button>
+</div>
+<!-- Real-time Safety Logs (Scrolling Feed) -->
+<div class="md:col-span-5 bg-surface-container-low rounded-xl p-8 flex flex-col max-h-[500px]">
+<div class="flex justify-between items-center mb-8">
+<h3 class="text-xl font-bold text-on-surface font-headline">Safety Logs</h3>
+<span class="material-symbols-outlined text-on-surface-variant">history</span>
+</div>
+<div class="space-y-4 overflow-y-auto custom-scrollbar pr-2">
+<!-- Log Item 1 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/10 group hover:bg-white transition-colors">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed/30 flex items-center justify-center flex-shrink-0 text-secondary">
+<span class="material-symbols-outlined text-xl">verified</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface font-headline">Community Verified Path</p>
+<p class="text-xs text-on-surface-variant mt-1">4 minutes ago • North Station Walkway</p>
+<p class="text-xs mt-3 text-on-surface-variant">"Excellent visibility and friendly atmosphere tonight."</p>
+</div>
+</div>
+</div>
+<!-- Log Item 2 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/10 group hover:bg-white transition-colors">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-fixed/30 flex items-center justify-center flex-shrink-0 text-primary">
+<span class="material-symbols-outlined text-xl">security</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface font-headline">Patrol Checked</p>
+<p class="text-xs text-on-surface-variant mt-1">12 minutes ago • Central Plaza</p>
+<p class="text-xs mt-3 text-on-surface-variant">Digital signature confirmed by private security anchor.</p>
+</div>
+</div>
+</div>
+<!-- Log Item 3 -->
+<div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/10 group hover:bg-white transition-colors opacity-70">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center flex-shrink-0 text-on-surface-variant">
+<span class="material-symbols-outlined text-xl">wb_sunny</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface font-headline">Sunset Transition</p>
+<p class="text-xs text-on-surface-variant mt-1">45 minutes ago • Global</p>
+<p class="text-xs mt-3 text-on-surface-variant">Smart lighting nodes activating at 100% capacity.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Map Preview (Interactive Aesthetic) -->
+<div class="md:col-span-7 h-[500px] rounded-xl relative overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="Modern high-resolution city map with soft glowing overlays indicating safety zones and warm light density in a futuristic blue and green palette" data-location="Metropolis Central" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhvKiPC1zi6EtFPa5g7k1XUahAXHRRfJnGvtjwZmXv0bXgBa3zx_XgxuTrh76jpmJ6hvSo0ln3a7GFcRTNa9lQKRaQNvoe0mb4PiFuw3PxMMJ3x6nmpj9SP51bCY6gkzi5UmpUBz_bY3ipr-D5eYTCfziHRZ-E_yf6H1SONFSpiiz6pac7EO0fJJkZI8susEgQdj0yi6oKnVlPXQVXIQEsIHouiy0CHtAzjvpQiO0NgZaj1cBoP2eIDnjn6nCrr_cVbwqwg8jfJQJS"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-transparent to-transparent"></div>
+<!-- Floating Map Card (Glassmorphism) -->
+<div class="absolute bottom-8 left-8 right-8 glass-panel rounded-lg p-6 border border-white/20">
+<div class="flex justify-between items-center">
+<div>
+<h4 class="text-on-primary font-bold font-headline text-xl">Current Vicinity</h4>
+<p class="text-white/80 text-sm mt-1">Metropolis District • Safety Index: 9.8/10</p>
+</div>
+<div class="flex -space-x-3">
+<img class="w-10 h-10 rounded-full border-2 border-white object-cover" data-alt="Portrait of a smiling person in soft outdoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALyZdn6-T1OjXZSinJMnMfo9LLb2VxjwA_1a0TCgRWrezUhrBVSwEmWKnW9LbdVd_puEKCCi4yr1Dg-rBVeJnAA1z7qo8_zbw4BEsBICGdnrRCWvoYaPgY4ZDLos6GeixJ_NxgEtsOI9fmTMpV1--hr5OAy2tt6HU-A_C790tZ2LmrHWPKJh_hE1nUIaK0wds44qibMwRsKBLkoMeqECn_fQREPjlcg4Bbgd3wWsHsdJSEKiM0_jqH3iu3X2mI6w-vroZ5WiLYEiPa"/>
+<img class="w-10 h-10 rounded-full border-2 border-white object-cover" data-alt="Portrait of a young man with a friendly expression in a modern setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsBScwQgzOw5j1tTgFGPMxbxUvP2M5tSCSnzC2ZQLXDnngpJLOTwAgn9_aJrAtbLZP2cjDDn7QNLMgYUObYbkQxI8aZ79XS9zsODhL021LTOAH5Xr1hDPHMddiQKw_NhkKfLpOMrdhBrJtGZgmTAOhvhfWL1ar_J3yI8pyRw-QQx59vSEDT3BPQaoB_D-ch20J0CZNO8qGhwtoeRjvBPCNPB2716xPHptBxDW3tWscIL0mbFALAZNKzMgR-dQpfWZ2mstFKFf8vHBE"/>
+<div class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-xs font-bold border-2 border-white">
+                                    +12
+                                </div>
+</div>
+</div>
+</div>
+<!-- Overlay Safety Pulsing dots -->
+<div class="absolute top-1/3 left-1/2 w-4 h-4 bg-secondary shadow-[0_0_15px_#006d36] rounded-full animate-pulse"></div>
+<div class="absolute top-1/2 left-1/4 w-3 h-3 bg-secondary-fixed-dim shadow-[0_0_10px_#66dd8b] rounded-full animate-pulse delay-75"></div>
+<div class="absolute top-1/4 right-1/3 w-3 h-3 bg-primary-fixed shadow-[0_0_10px_#d4e3ff] rounded-full animate-pulse delay-150"></div>
+</div>
+<!-- Footer Summary Card -->
+<div class="md:col-span-12 bg-surface-container-high rounded-xl p-10 flex flex-col md:flex-row items-center justify-between gap-8 border border-outline-variant/10">
+<div class="space-y-4 text-center md:text-left">
+<h3 class="text-3xl font-black text-on-surface font-headline tracking-tight">Your Aegis Score is Rising</h3>
+<p class="text-on-surface-variant max-w-lg">Based on your recent route selections and community contributions, your personal safety intelligence has improved by 14% this week.</p>
+</div>
+<div class="flex gap-4">
+<button class="px-8 py-4 bg-surface-container-lowest text-on-surface rounded-full font-bold font-headline shadow-sm hover:bg-white transition-all scale-95 active:scale-90">
+                            Download Report
+                        </button>
+<button class="px-8 py-4 bg-primary text-on-primary rounded-full font-bold font-headline shadow-lg shadow-primary/20 hover:bg-primary-container transition-all scale-95 active:scale-90">
+                            Adjust Preferences
+                        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Section -->
+<footer class="mt-auto px-6 py-12 bg-surface-container-low border-t border-outline-variant/10">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="text-xl font-bold text-primary font-headline">AegisPath</span>
+<span class="text-on-surface-variant text-sm border-l border-outline-variant pl-2 ml-2">© 2024 Safety Redefined</span>
+</div>
+<div class="flex gap-8 text-sm font-medium text-on-surface-variant">
+<a class="hover:text-primary transition-colors" href="#">Safety Standards</a>
+<a class="hover:text-primary transition-colors" href="#">Privacy Vault</a>
+<a class="hover:text-primary transition-colors" href="#">Community Guidelines</a>
+<a class="hover:text-primary transition-colors" href="#">Partnerships</a>
+</div>
+</div>
+</footer>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-panel border-t border-white/20 py-4 px-6 flex justify-between items-center z-50">
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">home_pin</span>
+<span class="text-[10px] font-bold uppercase">Home</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="text-[10px] font-bold uppercase">Feed</span>
+</button>
+<button class="w-14 h-14 bg-primary text-on-primary rounded-full flex items-center justify-center -mt-10 shadow-xl border-4 border-background">
+<span class="material-symbols-outlined text-2xl">sos</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="text-[10px] font-bold uppercase">Logs</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-bold uppercase">Settings</span>
+</button>
+</nav>
+</body></html>

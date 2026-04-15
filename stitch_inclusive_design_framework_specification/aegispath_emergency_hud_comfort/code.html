@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-tint": "#0060ac",
+                    "on-secondary-container": "#00743a",
+                    "surface-dim": "#c9dcf3",
+                    "on-background": "#091d2e",
+                    "on-tertiary-fixed-variant": "#5c4300",
+                    "primary-container": "#2976c7",
+                    "surface-container": "#e3efff",
+                    "inverse-on-surface": "#e8f2ff",
+                    "inverse-surface": "#203243",
+                    "primary-fixed-dim": "#a4c9ff",
+                    "background": "#f7f9ff",
+                    "inverse-primary": "#a4c9ff",
+                    "surface-variant": "#d1e4fb",
+                    "secondary-container": "#83fba5",
+                    "on-tertiary-fixed": "#261a00",
+                    "on-tertiary-container": "#fffbff",
+                    "on-error": "#ffffff",
+                    "surface": "#f7f9ff",
+                    "secondary-fixed": "#83fba5",
+                    "error": "#ba1a1a",
+                    "primary": "#005da7",
+                    "on-primary": "#ffffff",
+                    "surface-container-highest": "#d1e4fb",
+                    "secondary-fixed-dim": "#66dd8b",
+                    "on-surface-variant": "#414751",
+                    "on-primary-fixed-variant": "#004883",
+                    "outline": "#717783",
+                    "tertiary-container": "#956e00",
+                    "on-secondary": "#ffffff",
+                    "on-primary-fixed": "#001c39",
+                    "tertiary": "#765700",
+                    "surface-bright": "#f7f9ff",
+                    "tertiary-fixed": "#ffdfa0",
+                    "on-tertiary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-surface": "#091d2e",
+                    "primary-fixed": "#d4e3ff",
+                    "on-secondary-fixed": "#00210c",
+                    "on-primary-container": "#fdfcff",
+                    "outline-variant": "#c1c7d3",
+                    "secondary": "#006d36",
+                    "on-secondary-fixed-variant": "#005227",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#fbbc00",
+                    "surface-container-low": "#edf4ff",
+                    "surface-container-high": "#d9eaff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .map-gradient-overlay {
+            background: radial-gradient(circle at center, transparent 0%, #f7f9ff 80%);
+        }
+        .glass-panel {
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased overflow-hidden">
+<!-- Emergency HUD Layout -->
+<div class="relative min-h-screen w-full flex flex-col md:flex-row">
+<!-- Sidebar Navigation (Hidden in Emergency HUD to prioritize content focus, but mapped from JSON for structure if needed) -->
+<!-- Suppressed per "Relevance Check" for emergency context -->
+<!-- Main Content Area: The Emergency Canvas -->
+<main class="relative flex-1 w-full h-screen flex flex-col">
+<!-- Background Map View (Simulated with image) -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover grayscale-[20%] brightness-75" data-alt="Soft-focus aerial city map view in twilight blues and warm street lamp ambers, showing a safe glowing path through urban blocks" data-location="San Francisco" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHmCDJs6hQxLWkk-bn0QPXWWSZlLByM8rlINTLWHO7KdMfo907A9G4ll8BFRPzjaWeDh0LXJ25F7AEeY1sk8ywiz0YUtUFA4s-Us-woo5wkXvLU0DpmklKVEpRSuwzO3s_1AJzUyOvaFmwR17xPQytZvmsWN-VSw09IVQJVAefu0l9y-9avDXdZTWfM3mZtOAtfmUEYoD_HCcllyzZJ5NaYUkQyloGe50C5OgKplO-GfvSd7xYzc7tDE98ZBjdonM9Nc2mLdVjUYaU"/>
+<div class="absolute inset-0 bg-primary/10 mix-blend-multiply"></div>
+<div class="absolute inset-0 map-gradient-overlay opacity-60"></div>
+<!-- SVG Path Simulation (The Glowing Route) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-10" preserveaspectratio="none" viewbox="0 0 1000 1000">
+<path class="drop-shadow-[0_0_15px_rgba(131,251,165,0.8)]" d="M200,800 Q400,750 500,500 T800,200" fill="none" stroke="#83fba5" stroke-dasharray="20 15" stroke-linecap="round" stroke-width="12"></path>
+</svg>
+</div>
+<!-- Top Emergency Header -->
+<header class="relative z-20 flex justify-between items-center px-6 py-8 md:px-12">
+<div class="flex flex-col">
+<h1 class="font-headline text-2xl font-extrabold tracking-tight text-primary">AegisPath</h1>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#006d36]"></div>
+<span class="text-label-md font-semibold text-secondary uppercase tracking-widest text-[10px]">Active Protection</span>
+</div>
+</div>
+<button class="w-12 h-12 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">close</span>
+</button>
+</header>
+<!-- Emergency Focus Content: Bento Grid Layout -->
+<div class="relative z-20 flex-1 px-6 pb-12 md:px-12 flex flex-col justify-end gap-6 max-w-5xl mx-auto w-full">
+<!-- Status Card: Minimalist Clarity -->
+<div class="glass-panel bg-surface-container-highest/70 p-8 rounded-xl shadow-sm border border-white/20">
+<div class="flex items-start justify-between">
+<div>
+<p class="text-on-surface-variant font-medium mb-1">Current Status</p>
+<h2 class="font-headline text-3xl font-bold text-on-surface leading-tight">Heading to Secure Zone A</h2>
+<p class="text-on-surface-variant mt-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm" data-weight="fill">near_me</span>
+                                450 meters away • 4 min walk
+                            </p>
+</div>
+<div class="h-16 w-16 bg-secondary-container flex items-center justify-center rounded-full text-on-secondary-container">
+<span class="material-symbols-outlined text-3xl" data-weight="fill">verified_user</span>
+</div>
+</div>
+</div>
+<!-- Primary Action Cluster -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Nearest Secure Zone -->
+<button class="group relative bg-primary text-on-primary p-8 rounded-xl flex items-center justify-between transition-all active:scale-[0.98] shadow-[0_24px_48px_-12px_rgba(0,93,167,0.3)]">
+<div class="flex flex-col items-start text-left">
+<span class="text-primary-fixed-dim text-sm font-semibold mb-2">SAFE DESTINATION</span>
+<span class="font-headline text-2xl font-extrabold tracking-tight leading-tight">Find Nearest<br/>Secure Zone</span>
+</div>
+<div class="bg-white/20 p-4 rounded-full group-hover:bg-white/30 transition-colors">
+<span class="material-symbols-outlined text-4xl">my_location</span>
+</div>
+</button>
+<!-- Contact Family -->
+<button class="group relative bg-tertiary-container text-on-tertiary-container p-8 rounded-xl flex items-center justify-between transition-all active:scale-[0.98] shadow-[0_24px_48px_-12px_rgba(149,110,0,0.3)]">
+<div class="flex flex-col items-start text-left">
+<span class="text-tertiary-fixed text-sm font-semibold mb-2">QUICK CONNECT</span>
+<span class="font-headline text-2xl font-extrabold tracking-tight leading-tight">Contact<br/>Family Hub</span>
+</div>
+<div class="bg-white/20 p-4 rounded-full group-hover:bg-white/30 transition-colors">
+<span class="material-symbols-outlined text-4xl">group_add</span>
+</div>
+</button>
+</div>
+<!-- Secondary Tactical Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<button class="bg-surface-container-low hover:bg-surface-container-high transition-colors p-6 rounded-xl flex flex-col items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">phone_in_talk</span>
+<span class="font-bold text-sm">Emergency 911</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high transition-colors p-6 rounded-xl flex flex-col items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">medical_services</span>
+<span class="font-bold text-sm">First Aid Info</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high transition-colors p-6 rounded-xl flex flex-col items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">campaign</span>
+<span class="font-bold text-sm">Play Alarm</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high transition-colors p-6 rounded-xl flex flex-col items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">flashlight_on</span>
+<span class="font-bold text-sm">Torch Light</span>
+</button>
+</div>
+</div>
+<!-- Contextual Footer Progress -->
+<div class="relative z-20 px-6 py-8 md:px-12 bg-gradient-to-t from-surface to-transparent">
+<div class="max-w-5xl mx-auto">
+<div class="flex justify-between items-center mb-4">
+<span class="text-sm font-bold text-primary">Progress to Sanctuary</span>
+<span class="text-sm font-medium text-on-surface-variant">75% Complete</span>
+</div>
+<div class="h-3 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-3/4 rounded-full shadow-[0_0_12px_#006d36]"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Floating Guidance Card (Asymmetric Layout) -->
+<aside class="hidden xl:block fixed right-12 top-1/2 -translate-y-1/2 z-30 w-80">
+<div class="glass-panel bg-surface-container-lowest/80 p-8 rounded-xl shadow-2xl border border-white/40 flex flex-col gap-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined">shield</span>
+</div>
+<div>
+<p class="text-xs font-bold text-primary uppercase">Guiding AI</p>
+<p class="text-sm font-semibold">Stay on Main St.</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-4 bg-surface-container-low rounded-lg">
+<p class="text-sm text-on-surface-variant leading-relaxed italic">
+                            "Stay calm. High-visibility lights are active at the next intersection. Follow the green route."
+                        </p>
+</div>
+<img class="w-full h-32 object-cover rounded-lg" data-alt="Close up of a secure smart-lock gate in a modern urban environment with soft warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvPqqUocb8pD64ap0OyH0HsGXVZava2wTimx3uG_CpzfG2rZpe5-zAS9MQdmXLhQQoOpV1VWH2pjZ6nJ9_LnwfdXN0vFmVFCjMFSqdl9UyVNPRAkqq2fLE1WnUWH5PH5n-LpqhKPBeuZWe_1kqI6ftqba1J6yfNiY0GK0r-q5313BCwqiKtUtVjjcvn8b1gbFhP5ZZ_namATw4gOKw4-WzX92G35xmJDOPJgYxAM4zGuDyjg0TpADXfH8CoJzt2KbZB0GW8dKhz50u"/>
+</div>
+<div class="pt-4 border-t border-outline-variant/20">
+<button class="w-full py-3 bg-surface-container-highest text-primary font-bold rounded-full hover:bg-surface-variant transition-colors">
+                        Get Help Here
+                    </button>
+</div>
+</div>
+</aside>
+</div>
+</body></html>

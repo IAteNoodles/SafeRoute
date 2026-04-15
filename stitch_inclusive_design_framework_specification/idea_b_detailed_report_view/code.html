@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NEON_TOKYO | Deep Dive Report</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&amp;family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#fff0c0",
+                        "primary-fixed-dim": "#ff80aa",
+                        "outline-variant": "#302840",
+                        "primary-fixed": "#ffe0ec",
+                        "primary": "#ff2d78",
+                        "on-secondary-container": "#c0fff4",
+                        "error-container": "#3d0f0f",
+                        "inverse-surface": "#e8e0f0",
+                        "on-primary-container": "#ffe0ec",
+                        "tertiary-container": "#665200",
+                        "secondary-container": "#004d3d",
+                        "on-secondary": "#001a1a",
+                        "surface-container-lowest": "#0a0a12",
+                        "surface": "#0f0f1a",
+                        "on-primary-fixed-variant": "#8c0038",
+                        "surface-dim": "#0f0f1a",
+                        "on-secondary-fixed-variant": "#004d4d",
+                        "surface-bright": "#1a1a2e",
+                        "on-tertiary-container": "#fff0c0",
+                        "surface-container-low": "#111118",
+                        "secondary": "#00ffcc",
+                        "on-surface-variant": "#a098b0",
+                        "outline": "#5a5068",
+                        "tertiary-fixed-dim": "#ffe04a",
+                        "on-primary-fixed": "#3d0020",
+                        "on-error": "#1a0000",
+                        "on-background": "#e8e0f0",
+                        "inverse-on-surface": "#0a0a12",
+                        "secondary-fixed-dim": "#00e6b8",
+                        "surface-container-highest": "#28283e",
+                        "on-secondary-fixed": "#001a1a",
+                        "inverse-primary": "#8c0038",
+                        "primary-container": "#b3004e",
+                        "secondary-fixed": "#c0fff4",
+                        "on-surface": "#e8e0f0",
+                        "surface-tint": "#ff2d78",
+                        "error": "#ff4444",
+                        "on-error-container": "#ffa0a0",
+                        "on-tertiary": "#1a1000",
+                        "background": "#0a0a12",
+                        "on-tertiary-fixed": "#1a1000",
+                        "tertiary": "#ffe04a",
+                        "surface-variant": "#1e1e30",
+                        "surface-container-high": "#1e1e30",
+                        "on-tertiary-fixed-variant": "#665200",
+                        "on-primary": "#1a0010",
+                        "surface-container": "#141422"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Sora"],
+                        "body": ["Inter"],
+                        "label": ["Space Grotesk"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .neon-glow-primary { text-shadow: 0 0 8px #ff2d78; }
+        .neon-glow-secondary { text-shadow: 0 0 8px #00ffcc; }
+        .neon-border-glow { box-shadow: inset 0 0 12px rgba(255, 45, 120, 0.1), 0 0 16px rgba(255, 45, 120, 0.2); }
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 45, 120, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 45, 120, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body selection:bg-primary/30 selection:text-primary">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-[#0a0a12]/80 backdrop-blur-md border-b border-[#ff2d78]/30 shadow-[0_0_15px_rgba(10,10,18,0.5)] transition-all duration-300 ease-in-out">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-black text-[#ff2d78] drop-shadow-[0_0_8px_rgba(255,45,120,0.8)] font-headline">NEON_TOKYO</span>
+<!-- Desktop Links -->
+<div class="hidden md:flex items-center gap-6 font-headline font-bold tracking-tight">
+<a class="text-slate-400 hover:text-[#00ffcc] transition-colors" href="#">Explore</a>
+<a class="text-[#ff2d78] border-b-2 border-[#ff2d78] pb-1 shadow-[0_0_8px_rgba(255,45,120,0.5)]" href="#">Mission</a>
+<a class="text-slate-400 hover:text-[#00ffcc] transition-colors" href="#">Connect</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<input class="bg-surface border-b border-primary/50 text-xs px-4 py-1.5 focus:outline-none focus:border-secondary transition-colors font-label uppercase tracking-widest" placeholder="SEARCH_GRID..." type="text"/>
+</div>
+<button class="text-[#ff2d78] hover:text-[#00ffcc] transition-all"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-[#ff2d78] hover:text-[#00ffcc] transition-all"><span class="material-symbols-outlined">settings</span></button>
+<img alt="User profile neon avatar" class="w-8 h-8 rounded-full border border-primary/50" data-alt="Stylized neon portrait of a cyberpunk character with glowing pink accents and holographic visor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVRNYCT3JA6USaTB-PUcVN_NqzxfOOOIgeb2-gM2WYqdlkWf_DIQNDkuf8QJ2zv1yf_P5akpoTpOWEW0UB5StvsVTN2uMtmN3d3eL3gKGFzxiYP8tKjUjCFTMI8pTP4UuxW6vqmdvtq9TqabrtqXuKZMR_QSIsShPldWjR1Zy-FjDaAzdaW-4IwOHlLJX65UZ9PyoUEQdPps7At5ZYLvLHxTIxgLpLFUKqajP9V3kUuVaukOZvB-qA7JoblZ98eJ1DJVDImhF-KewC"/>
+</div>
+</nav>
+<div class="flex min-h-screen pt-16">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col h-[calc(100vh-64px)] sticky top-16 left-0 w-64 bg-[#0a0a12] border-r border-[#ff2d78]/20 inset-shadow-[0_0_20px_rgba(255,45,120,0.05)]">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 bg-primary/20 border border-primary/40 rounded flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<div>
+<div class="text-[#ff2d78] font-bold font-label text-sm tracking-widest">NEON_CORE</div>
+<div class="text-[10px] text-slate-500 uppercase font-label">Level 4 Access</div>
+</div>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#00ffcc]/5 hover:text-[#00ffcc] font-label text-sm uppercase tracking-widest transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">dashboard</span>
+<span>Command</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 bg-[#ff2d78]/10 text-[#ff2d78] border-r-4 border-[#ff2d78] shadow-[0_0_12px_rgba(255,45,120,0.2)] font-label text-sm uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span>Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#00ffcc]/5 hover:text-[#00ffcc] font-label text-sm uppercase tracking-widest transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">grid_view</span>
+<span>Grid</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#00ffcc]/5 hover:text-[#00ffcc] font-label text-sm uppercase tracking-widest transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">description</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-[#00ffcc]/5 hover:text-[#00ffcc] font-label text-sm uppercase tracking-widest transition-all duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">verified_user</span>
+<span>Security</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto p-6 space-y-4">
+<button class="w-full py-3 bg-transparent border border-primary text-primary font-label text-xs tracking-widest hover:bg-primary/10 hover:shadow-[0_0_16px_rgba(255,45,120,0.4)] transition-all active:scale-95 duration-150">
+                    UPGRADE_SYSTEM
+                </button>
+<div class="flex flex-col gap-2 border-t border-slate-800 pt-4">
+<a class="flex items-center gap-3 text-slate-500 hover:text-tertiary transition-colors font-label text-xs uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined">help</span>
+<span>Help</span>
+</a>
+<a class="flex items-center gap-3 text-slate-500 hover:text-primary transition-colors font-label text-xs uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 grid-bg overflow-y-auto relative">
+<!-- Breadcrumbs -->
+<div class="px-8 pt-8 flex items-center gap-2 font-label text-[10px] uppercase tracking-[0.2em] text-slate-500">
+<span class="hover:text-secondary cursor-pointer">Analytics</span>
+<span class="material-symbols-outlined text-[12px]">chevron_right</span>
+<span class="hover:text-secondary cursor-pointer">Reports</span>
+<span class="material-symbols-outlined text-[12px]">chevron_right</span>
+<span class="text-primary neon-glow-primary">Deep Dive</span>
+</div>
+<header class="px-8 py-6 flex justify-between items-end">
+<div>
+<h1 class="text-4xl font-black font-headline tracking-tighter text-on-background">SYSTEM_AUDIT_LOG_77X</h1>
+<p class="text-secondary font-label text-xs tracking-widest mt-2 uppercase">Integrity check: 99.8% | Source: Node_4_Subgrid</p>
+</div>
+<div class="flex gap-4">
+<button class="flex items-center gap-2 px-4 py-2 border border-secondary/40 text-secondary font-label text-xs tracking-widest hover:bg-secondary/10 transition-all">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT_PDF
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary border border-primary text-on-primary font-label text-xs tracking-widest hover:shadow-[0_0_15px_rgba(255,45,120,0.6)] transition-all">
+<span class="material-symbols-outlined text-sm">settings</span> CONFIG
+                    </button>
+</div>
+</header>
+<div class="px-8 pb-20 space-y-6">
+<!-- Bento Overview Section -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+<div class="md:col-span-2 p-6 bg-surface-container border border-primary/20 rounded-xl neon-border-glow relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-6xl">query_stats</span>
+</div>
+<h3 class="font-label text-xs text-primary tracking-widest uppercase mb-4">Traffic analysis</h3>
+<div class="text-5xl font-black font-headline text-on-background">42.8 <span class="text-xl text-slate-500">TB/s</span></div>
+<div class="mt-4 flex items-center gap-2 text-secondary font-label text-[10px]">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+<span>+12.4% FROM PREVIOUS CYCLE</span>
+</div>
+</div>
+<div class="p-6 bg-surface-container border border-primary/20 rounded-xl relative">
+<h3 class="font-label text-xs text-tertiary tracking-widest uppercase mb-4">Latent threats</h3>
+<div class="text-5xl font-black font-headline text-tertiary neon-glow-tertiary">02</div>
+<p class="mt-4 font-label text-[10px] text-slate-500 uppercase leading-relaxed">Sub-sector 9 requires immediate recalibration</p>
+</div>
+<div class="p-6 bg-surface-container border border-primary/20 rounded-xl relative">
+<h3 class="font-label text-xs text-secondary tracking-widest uppercase mb-4">Core Temp</h3>
+<div class="text-5xl font-black font-headline text-secondary neon-glow-secondary">32<span class="text-xl">°C</span></div>
+<div class="mt-4 w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-1/3 h-full bg-secondary shadow-[0_0_8px_rgba(0,255,204,0.6)]"></div>
+</div>
+</div>
+</div>
+<!-- Detailed Sections with Accordions -->
+<div class="space-y-4">
+<div class="bg-surface-container border border-primary/10 rounded-lg overflow-hidden">
+<button class="w-full px-6 py-4 flex justify-between items-center bg-surface-container-high/50 hover:bg-surface-container-highest/50 transition-colors">
+<span class="font-headline font-bold text-sm tracking-tight flex items-center gap-3">
+<span class="text-primary material-symbols-outlined">security</span>
+                                01. ENCRYPTION_LAYER_STATUS
+                            </span>
+<span class="material-symbols-outlined text-slate-500">expand_more</span>
+</button>
+<div class="p-6 border-t border-primary/10">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="space-y-4">
+<p class="text-sm text-slate-400 leading-relaxed">
+                                        The quantum-resistant mesh is operating within nominal parameters. Entropy levels have stabilized after the 04:00 AM UTC recalibration. All shards are synchronized across the Tokyo regional clusters.
+                                    </p>
+<div class="space-y-2">
+<div class="flex justify-between text-[10px] font-label uppercase text-slate-500">
+<span>Sub-Protocol: X-99</span>
+<span class="text-secondary">Active</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="w-[88%] h-full bg-secondary"></div>
+</div>
+</div>
+</div>
+<div class="bg-black/40 p-4 border border-primary/5 rounded font-mono text-[11px] text-secondary/70 overflow-x-auto whitespace-pre">
+[SYSTEM_LOG] 08:24:11 Initializing RSA-4096 handshake...
+[SYSTEM_LOG] 08:24:12 Handshake confirmed. Node_Tokyo_A.
+[SYSTEM_LOG] 08:24:15 Rotating keys for cycle 9221-X.
+[SYSTEM_LOG] 08:24:19 Entropy verified: 0.9999982.
+[SYSTEM_LOG] 08:24:20 Shield integrity at 100%.</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container border border-primary/10 rounded-lg overflow-hidden">
+<button class="w-full px-6 py-4 flex justify-between items-center bg-surface-container-high/50">
+<span class="font-headline font-bold text-sm tracking-tight flex items-center gap-3">
+<span class="text-tertiary material-symbols-outlined">hub</span>
+                                02. NETWORK_TOPOLOGY_MAPPING
+                            </span>
+<span class="material-symbols-outlined text-slate-500">expand_less</span>
+</button>
+</div>
+<div class="bg-surface-container border border-primary/10 rounded-lg overflow-hidden">
+<button class="w-full px-6 py-4 flex justify-between items-center bg-surface-container-high/50">
+<span class="font-headline font-bold text-sm tracking-tight flex items-center gap-3">
+<span class="text-slate-500 material-symbols-outlined">data_object</span>
+                                03. RAW_METADATA_STREAM
+                            </span>
+<span class="material-symbols-outlined text-slate-500">expand_more</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Slide-in Panel (Settings Overlay Example) -->
+<div class="fixed inset-y-0 right-0 w-80 bg-surface-container border-l border-primary/40 z-[60] shadow-[-10px_0_30px_rgba(10,10,18,0.8)] translate-x-0 hidden">
+<div class="p-6 h-full flex flex-col">
+<div class="flex justify-between items-center mb-8">
+<h2 class="font-headline font-bold text-lg tracking-tight text-primary neon-glow-primary">REPORT_CONFIG</h2>
+<button class="text-slate-500 hover:text-on-background"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="space-y-8 flex-1 overflow-y-auto">
+<section>
+<label class="font-label text-[10px] uppercase tracking-widest text-slate-500 block mb-4">Display mode</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-3 border border-secondary bg-secondary/5 text-secondary font-label text-[10px] tracking-widest">HOLOGRAPHIC</button>
+<button class="p-3 border border-slate-700 text-slate-500 font-label text-[10px] tracking-widest">FLAT_UI</button>
+</div>
+</section>
+<section>
+<label class="font-label text-[10px] uppercase tracking-widest text-slate-500 block mb-4">Refresh rate</label>
+<input class="w-full accent-primary bg-surface-container-highest" type="range"/>
+<div class="flex justify-between mt-2 font-label text-[10px] text-slate-600">
+<span>500ms</span>
+<span>REALTIME</span>
+</div>
+</section>
+<section class="space-y-4">
+<label class="font-label text-[10px] uppercase tracking-widest text-slate-500 block">Alert filters</label>
+<div class="flex items-center justify-between">
+<span class="font-body text-xs text-on-background">Critical Errors</span>
+<div class="w-10 h-5 bg-primary/20 rounded-full border border-primary/50 relative">
+<div class="absolute right-1 top-1 w-3 h-3 bg-primary rounded-full shadow-[0_0_8px_#ff2d78]"></div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-body text-xs text-on-background">Anomaly Alerts</span>
+<div class="w-10 h-5 bg-surface-container-highest rounded-full border border-slate-700 relative">
+<div class="absolute left-1 top-1 w-3 h-3 bg-slate-700 rounded-full"></div>
+</div>
+</div>
+</section>
+</div>
+<button class="w-full py-4 bg-primary text-on-primary font-label text-xs tracking-widest hover:shadow-[0_0_20px_rgba(255,45,120,0.4)] transition-all">
+                    APPLY_GLOBAL_SET
+                </button>
+</div>
+</div>
+</div>
+<!-- Mobile Bottom NavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 bg-[#0a0a12]/90 backdrop-blur-xl border-t border-[#ff2d78]/40 shadow-[0_-4px_20px_rgba(255,45,120,0.15)] lg:hidden">
+<button class="flex flex-col items-center justify-center text-slate-600 hover:text-[#00ffcc] transition-transform">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label text-[10px] font-bold">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-slate-600 hover:text-[#00ffcc] transition-transform">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label text-[10px] font-bold">Data</span>
+</button>
+<button class="flex flex-col items-center justify-center text-[#ff2d78] drop-shadow-[0_0_5px_rgba(255,45,120,0.8)] scale-110 transition-transform">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label text-[10px] font-bold">Logs</span>
+</button>
+<button class="flex flex-col items-center justify-center text-slate-600 hover:text-[#00ffcc] transition-transform">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label text-[10px] font-bold">Profile</span>
+</button>
+</nav>
+<!-- Footer -->
+<footer class="w-full flex flex-col items-center gap-4 text-center py-8 border-t border-slate-800 bg-[#0a0a12] mb-16 lg:mb-0">
+<div class="text-[#ff2d78] font-black font-headline">NEON TOKYO</div>
+<p class="font-label text-xs opacity-60 text-slate-500 uppercase tracking-widest">© 2024 NEON TOKYO CORP. ALL RIGHTS RESERVED.</p>
+<div class="flex gap-6">
+<a class="text-slate-500 hover:text-[#ffe04a] transition-colors font-label text-xs" href="#">Legal</a>
+<a class="text-slate-500 hover:text-[#ffe04a] transition-colors font-label text-xs" href="#">Privacy</a>
+<a class="text-slate-500 hover:text-[#ffe04a] transition-colors font-label text-xs" href="#">Cyber-Security</a>
+</div>
+</footer>
+</body></html>

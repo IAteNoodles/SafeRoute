@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AegisPath | Navigation Dashboard</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Fonts: Plus Jakarta Sans & Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#0060ac",
+            "on-secondary-container": "#00743a",
+            "surface-dim": "#c9dcf3",
+            "on-background": "#091d2e",
+            "on-tertiary-fixed-variant": "#5c4300",
+            "primary-container": "#2976c7",
+            "surface-container": "#e3efff",
+            "inverse-on-surface": "#e8f2ff",
+            "inverse-surface": "#203243",
+            "primary-fixed-dim": "#a4c9ff",
+            "background": "#f7f9ff",
+            "inverse-primary": "#a4c9ff",
+            "surface-variant": "#d1e4fb",
+            "secondary-container": "#83fba5",
+            "on-tertiary-fixed": "#261a00",
+            "on-tertiary-container": "#fffbff",
+            "on-error": "#ffffff",
+            "surface": "#f7f9ff",
+            "secondary-fixed": "#83fba5",
+            "error": "#ba1a1a",
+            "primary": "#005da7",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#d1e4fb",
+            "secondary-fixed-dim": "#66dd8b",
+            "on-surface-variant": "#414751",
+            "on-primary-fixed-variant": "#004883",
+            "outline": "#717783",
+            "tertiary-container": "#956e00",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#001c39",
+            "tertiary": "#765700",
+            "surface-bright": "#f7f9ff",
+            "tertiary-fixed": "#ffdfa0",
+            "on-tertiary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#091d2e",
+            "primary-fixed": "#d4e3ff",
+            "on-secondary-fixed": "#00210c",
+            "on-primary-container": "#fdfcff",
+            "outline-variant": "#c1c7d3",
+            "secondary": "#006d36",
+            "on-secondary-fixed-variant": "#005227",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#fbbc00",
+            "surface-container-low": "#edf4ff",
+            "surface-container-high": "#d9eaff"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "fontFamily": {
+            "headline": ["Plus Jakarta Sans"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .glass-panel {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .amber-glow {
+      box-shadow: 0 0 40px rgba(251, 188, 0, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen overflow-hidden">
+<!-- SideNavBar Anchor -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-4 z-40 bg-slate-50 dark:bg-slate-900 h-full rounded-r-[3rem] w-72 shadow-[32px_0_64px_-20px_rgba(0,0,0,0.06)] font-plus-jakarta text-base">
+<div class="mb-8 px-6 pt-6">
+<h1 class="text-lg font-black text-blue-800 dark:text-blue-200">Aegis Guardian</h1>
+<div class="flex items-center mt-4 gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-secondary-container" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div>
+<p class="text-xs font-semibold opacity-60">Current Status</p>
+<p class="text-sm font-bold text-secondary">Protected</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-2 px-2">
+<!-- Active Tab: Home -->
+<a class="flex items-center gap-4 py-4 px-6 bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-100 rounded-full mx-2 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="home_pin" style="font-variation-settings: 'FILL' 1;">home_pin</span>
+<span class="font-semibold">Home</span>
+</a>
+<a class="flex items-center gap-4 py-4 px-6 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span>Safe Zones</span>
+</a>
+<a class="flex items-center gap-4 py-4 px-6 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="sos">sos</span>
+<span>Emergency</span>
+</a>
+<a class="flex items-center gap-4 py-4 px-6 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-4 py-4 px-6 text-slate-600 dark:text-slate-400 mx-2 hover:bg-blue-50 dark:hover:bg-blue-800/20 transition-all ease-out duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+</nav>
+<div class="mt-auto px-6 py-8 space-y-4">
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-bold shadow-lg shadow-primary/20 scale-95 active:scale-90 duration-200 transition-all">
+        Start Route
+      </button>
+<div class="flex justify-between pt-4 border-t border-outline-variant/10">
+<a class="text-xs text-slate-500 flex items-center gap-1 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help">help</span> Help
+        </a>
+<a class="text-xs text-slate-500 flex items-center gap-1 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="lock">lock</span> Privacy
+        </a>
+</div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-72 flex flex-col h-screen relative">
+<!-- TopAppBar Anchor -->
+<header class="w-full top-0 sticky z-30 flex justify-between items-center px-6 py-4 bg-slate-50/70 dark:bg-slate-900/70 backdrop-blur-xl no-border bg-gradient-to-b from-blue-50/50 shadow-sm shadow-blue-900/5">
+<div class="flex items-center gap-4">
+<span class="text-xl font-bold tracking-tight text-blue-900 dark:text-blue-100">AegisPath</span>
+<div class="h-6 w-[1px] bg-outline-variant/30 hidden md:block"></div>
+<div class="hidden md:flex gap-6">
+<a class="font-plus-jakarta text-sm font-semibold text-blue-700 dark:text-blue-300" href="#">Dashboard</a>
+<a class="font-plus-jakarta text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors px-2 rounded-lg" href="#">Live Map</a>
+<a class="font-plus-jakarta text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors px-2 rounded-lg" href="#">Community</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low rounded-full border-none focus:ring-2 focus:ring-primary/20 text-sm w-64 transition-all focus:w-80" placeholder="Search safe routes..." type="text"/>
+</div>
+<button class="p-2 rounded-full hover:bg-blue-100/50 text-blue-700 dark:text-blue-400 transition-colors">
+<span class="material-symbols-outlined" data-icon="shield_with_heart">shield_with_heart</span>
+</button>
+</div>
+</header>
+<section class="flex-1 flex overflow-hidden p-6 gap-6">
+<!-- Central Map View (Organic Layout) -->
+<div class="flex-1 relative rounded-xl overflow-hidden bg-surface-container-low shadow-sm">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-60 mix-blend-multiply" data-alt="top-down artistic city map with soft pastel colors, glowing blue path lines, and gentle amber safe zone circles" data-location="Amsterdam" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsWlVU-oGe3ZZG2EPw70NN1rw742id5OvGhWHeNkuLN2XLvmddkZHQHvl_OcOIoemNqoeDeLbjXC-ETKm8sl3TeJxJKwPgc91ZOIeZuMqtKVcvdWz-jcpphldzZlW-LksWJa27wlSlBzt9_1Lwms8LtdvhZLrd_B-g1lqC6DZCUBma9y5zLVrV22wyMeAI_TD98e7srxOckbLfRXkZ8vQkMtfHvjTQLUrQAFpazHvihJyl1FUyUyDkg18CupYjy3p4CD2rCT053vQ4"/>
+<!-- Route Layer Simulation -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 1000 800">
+<path class="opacity-80" d="M100 600 Q 300 550 400 400 T 700 200" fill="none" stroke="url(#routeGradient)" stroke-linecap="round" stroke-width="8"></path>
+<defs>
+<lineargradient id="routeGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:#005da7;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#2976c7;stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<!-- Safe Zones -->
+<circle class="opacity-10 amber-glow" cx="400" cy="400" fill="#fbbc00" r="60"></circle>
+<circle class="opacity-10 amber-glow" cx="700" cy="200" fill="#fbbc00" r="40"></circle>
+</svg>
+</div>
+<!-- Floating UI Overlays -->
+<div class="absolute top-6 left-6 flex flex-col gap-3">
+<div class="glass-panel bg-surface-container-highest/70 px-4 py-3 rounded-xl flex items-center gap-3 shadow-lg">
+<div class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#006d36]"></div>
+<span class="text-xs font-bold text-on-surface uppercase tracking-wider">Live Path Tracking Active</span>
+</div>
+</div>
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 glass-panel bg-white/80 p-4 rounded-xl shadow-2xl flex items-center gap-6 min-w-[400px]">
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-bold text-slate-400">Destination</span>
+<span class="text-sm font-bold">Willow Creek Residence</span>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant/30"></div>
+<div class="flex flex-col">
+<span class="text-[10px] uppercase font-bold text-slate-400">ETA</span>
+<span class="text-sm font-bold text-primary">12 Mins</span>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant/30"></div>
+<button class="ml-auto bg-secondary px-6 py-2.5 rounded-full text-white text-sm font-bold hover:bg-on-secondary-container transition-colors">
+            Recenter
+          </button>
+</div>
+</div>
+<!-- Side Panel: Path Protection Status -->
+<aside class="w-96 flex flex-col gap-6 overflow-y-auto pr-2">
+<!-- Safety Score Card -->
+<div class="bg-surface-container-lowest p-8 rounded-xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-6 opacity-10">
+<span class="material-symbols-outlined text-8xl" style="font-variation-settings: 'wght' 200;">shield</span>
+</div>
+<h2 class="text-on-surface-variant font-medium text-sm mb-2">Path Protection Status</h2>
+<div class="flex items-baseline gap-2">
+<span class="text-6xl font-black text-primary">98</span>
+<span class="text-xl font-bold text-slate-400">/100</span>
+</div>
+<p class="mt-4 text-sm text-on-surface-variant leading-relaxed">
+            Your current route utilizes 4 verified safe zones and has high community visibility.
+          </p>
+<div class="mt-6 h-2 w-full bg-secondary-fixed rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[98%] shadow-[0_0_12px_#006d36]"></div>
+</div>
+</div>
+<!-- Safe Zone Insights (Bento Style) -->
+<div class="grid grid-cols-1 gap-4">
+<div class="bg-surface-container-low p-6 rounded-xl flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-tertiary-fixed-variant" data-icon="lightbulb" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+</div>
+<div>
+<h3 class="font-bold text-sm">Well-Lit Path</h3>
+<p class="text-xs text-on-surface-variant mt-1">Smart lighting is 100% operational on this route.</p>
+</div>
+</div>
+<div class="bg-surface-container-low p-6 rounded-xl flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant" data-icon="groups" style="font-variation-settings: 'FILL' 1;">groups</span>
+</div>
+<div>
+<h3 class="font-bold text-sm">Community Presence</h3>
+<p class="text-xs text-on-surface-variant mt-1">12 other Aegis users are currently on this path.</p>
+</div>
+</div>
+</div>
+<!-- Recent Activity Mini-List -->
+<div class="bg-surface-container p-6 rounded-xl flex-1">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-bold text-sm">Live Safety Updates</h3>
+<span class="text-[10px] font-bold text-primary px-2 py-1 bg-primary-fixed rounded-full uppercase">Real-time</span>
+</div>
+<div class="space-y-6">
+<div class="flex gap-4 items-start">
+<div class="w-2 h-2 mt-1.5 rounded-full bg-tertiary shadow-[0_0_8px_#765700]"></div>
+<div>
+<p class="text-sm font-semibold">Utility work near Park St.</p>
+<p class="text-xs text-on-surface-variant">Rerouted through Library Square.</p>
+<span class="text-[10px] text-slate-400 mt-1 block">2 mins ago</span>
+</div>
+</div>
+<div class="flex gap-4 items-start opacity-70">
+<div class="w-2 h-2 mt-1.5 rounded-full bg-secondary"></div>
+<div>
+<p class="text-sm font-semibold">Safe Zone: Public Library</p>
+<p class="text-xs text-on-surface-variant">Confirmed open and staffed.</p>
+<span class="text-[10px] text-slate-400 mt-1 block">15 mins ago</span>
+</div>
+</div>
+<div class="flex gap-4 items-start opacity-50">
+<div class="w-2 h-2 mt-1.5 rounded-full bg-secondary"></div>
+<div>
+<p class="text-sm font-semibold">Route Optimization</p>
+<p class="text-xs text-on-surface-variant">Improved safety score by 4 points.</p>
+<span class="text-[10px] text-slate-400 mt-1 block">1 hour ago</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</section>
+</main>
+<!-- Bottom Navigation (Mobile Only Trigger) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md p-4 flex justify-around items-center z-50">
+<button class="flex flex-col items-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home_pin</span>
+<span class="text-[10px] font-bold uppercase mt-1">Home</span>
+</button>
+<button class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">explore</span>
+<span class="text-[10px] font-bold uppercase mt-1">Safe</span>
+</button>
+<button class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">sos</span>
+<span class="text-[10px] font-bold uppercase mt-1">SOS</span>
+</button>
+<button class="flex flex-col items-center text-slate-400">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-bold uppercase mt-1">Me</span>
+</button>
+</nav>
+</body></html>
